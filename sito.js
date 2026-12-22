@@ -6,9 +6,9 @@
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return [].slice.call((r || document).querySelectorAll(s)); };
   var T = function (it, e) { return en ? e : it; };
-  var base = (function () { var s = $('script[src*="js/sito.js"]'); return s ? s.getAttribute('src').replace('js/sito.js', '') : ''; })();
-  var FOTO = { 'formaggio-fresco': 'p-fresco-300', 'formaggio-stagionato': 'p-stagionato-300', 'miele-05': 'p-miele-05-300', 'miele-1': 'p-miele-1-300', noci: 'p-noci-300', lenticchie: 'p-lenticchie-300' };
-  function foto(v) { return base + 'img/' + (v.gruppo === 'olio' ? (litri(v) >= 5 ? 'p-olio-bag-300' : litri(v) >= 2 ? 'p-olio-lattina-300' : 'p-olio-bottiglia-300') : FOTO[v.gruppo] || 'p-olio-gamma-300') + '.webp'; }
+  var base = (function () { var s = $('script[src*="js/sito.js"]'); return s ? s.getAttribute('src').replace(/js\/sito\.js.*$/, '') : ''; })();
+  var FOTO = { 'formaggio-fresco': 'c-fresco-300', 'formaggio-stagionato': 'c-stagionato-300', 'miele-05': 'c-miele05-300', 'miele-1': 'c-miele1-300', noci: 'c-noci-300', lenticchie: 'c-lenticchie-300' };
+  function foto(v) { return base + 'img/' + (v.gruppo === 'olio' ? (litri(v) >= 5 ? 'c-bag-300' : litri(v) >= 2 ? 'c-latta-300' : litri(v) > .5 ? 'c-b750-300' : 'c-b500-300') : FOTO[v.gruppo] || 'c-due-300') + '.webp'; }
   function euro(v) { var s = (Math.round(v * 100) / 100).toFixed(2); return en ? '€' + s : s.replace('.', ',') + ' €'; }
   /* il sito pubblico non contiene prezzi: PZ e' vero solo nel preventivo interno o se si decide di mostrarli */
   var PZ = D.prodotti.some(function (p) { return typeof p.prezzo === 'number'; });
@@ -76,7 +76,7 @@
   function da64(s) { return decodeURIComponent(escape(atob(s.replace(/-/g, '+').replace(/_/g, '/')))); }
   function due(n) { return (n < 10 ? '0' : '') + n; }
   function nuovoOrdine(c, vecchio) {
-    var d = new Date(), x = [Math.floor(d.getTime() / 60000), c.r.map(function (r) { return PZ ? [r.v.id, r.q, r.v.prezzo] : [r.v.id, r.q]; }), c.z.id, c.z.costo, S.nome || '', c.z.id === 'ritiro' ? '' : S.indirizzo || '', S.note || '', en ? 1 : 0, vecchio || ''], t = JSON.stringify(x);
+    var d = new Date(), x = [Math.floor(d.getTime() / 60000), c.r.map(function (r) { return PZ ? [r.v.id, r.q, r.v.prezzo] : [r.v.id, r.q]; }), c.z.id, c.z.costo, S.nome || '', c.z.id === 'ritiro' ? '' : S.indirizzo || '', S.note || '', en ? 1 : 0, vecchio || '', S.tipo ? 1 : 0], t = JSON.stringify(x);
     return { x: x, f: firma(t), link: new URL(base + 'ordine/', location.href).href.replace(/index\.html$/, '') + '#' + firma(t) + '.' + b64(t) };
   }
   function perDisegno(x, f) {
@@ -84,7 +84,7 @@
     return { titolo: con ? T('Ordine', 'Order') : T('Richiesta', 'Request'), num: 'M-' + due(d.getDate()) + due(d.getMonth() + 1) + '-' + f, data: due(d.getDate()) + '/' + due(d.getMonth() + 1) + '/' + d.getFullYear() + ', ' + due(d.getHours()) + ':' + due(d.getMinutes()),
       righe: x[1].map(function (r) { var v = voce(r[0]) || { nome: r[0] }; return { q: r[1], n: nome(v).replace(' - 100% Moraiolo', ''), u: unita(v), t: con ? euro(r[1] * r[2]) : '' }; }),
       conti: (con ? [[T('Prodotti', 'Products'), euro(sub)]] : []).concat([[T('Consegna: ', 'Delivery: ') + (en ? z.zona_en || z.zona : z.zona), x[3] ? euro(x[3]) : T('gratis', 'free')]]), tot: con ? euro(sub + x[3]) : '',
-      dati: [[T('Nome', 'Name'), x[4]], [T('Indirizzo', 'Address'), x[5]], [T('Note', 'Notes'), x[6]], [T('Sostituisce', 'Replaces'), x[8]]].filter(function (r) { return r[1]; }), piede: (con ? T('Prezzi del listino. ', 'List prices. ') : '') + T('Codice di controllo ', 'Check code ') + f };
+      dati: [[T('Tipo', 'Type'), x[9] ? T('Negozio o ristorante', 'Shop or restaurant') : ''], [T('Nome', 'Name'), x[4]], [T('Indirizzo', 'Address'), x[5]], [T('Note', 'Notes'), x[6]], [T('Sostituisce', 'Replaces'), x[8]]].filter(function (r) { return r[1]; }), piede: (con ? T('Prezzi del listino. ', 'List prices. ') : '') + T('Codice di controllo ', 'Check code ') + f };
   }
   function dipingi(o) {
     var F = document.fonts && document.fonts.load ? Promise.all(['600 60px "Bodoni Moda"', '400 34px "Hanken Grotesk"', '650 34px "Hanken Grotesk"'].map(function (f) { return document.fonts.load(f); })).catch(function () {}) : Promise.resolve();
@@ -130,7 +130,7 @@
   /* l'ordine preparato resta in memoria: se WhatsApp fa ricaricare la pagina si riparte dal secondo passaggio */
   var CO = 'medei-ordine', O = null; try { O = JSON.parse(localStorage.getItem(CO)); if (O && Date.now() - O.x[0] * 60000 > 864e5) O = null; } catch (e) {}
   function salvaO() { try { O ? localStorage.setItem(CO, JSON.stringify(O)) : localStorage.removeItem(CO); } catch (e) {} }
-  function uguale(a, b) { return JSON.stringify(a.slice(1, 8)) === JSON.stringify(b.slice(1, 8)); }
+  function uguale(a, b) { return JSON.stringify([a.slice(1, 8), a[9]]) === JSON.stringify([b.slice(1, 8), b[9]]); }
   function stato() {
     if (!O) return; var u = $('[data-passo1]', car), d = $('[data-passo2]', car);
     u.classList.toggle('fatto', !!O.chat); d.classList.toggle('ora', !!O.chat && !O.mandato); $('[data-fatto]', car).hidden = !O.mandato;
@@ -202,11 +202,12 @@
     if (on) { i.setAttribute('aria-invalid', 'true'); i.setAttribute('aria-describedby', m.id); } else { i.removeAttribute('aria-invalid'); i.removeAttribute('aria-describedby'); }
   }
   if (car) {
-    $('[data-zona]', car).value = S.zona || ''; $('[data-nome]', car).value = S.nome || ''; $('[data-indirizzo]', car).value = S.indirizzo || ''; $('[data-note]', car).value = S.note || '';
+    $('[data-zona]', car).value = S.zona || ''; $$('input[name=tipo]', car).forEach(function (r) { r.checked = +r.value === (S.tipo ? 1 : 0); }); $('[data-nome]', car).value = S.nome || ''; $('[data-indirizzo]', car).value = S.indirizzo || ''; $('[data-note]', car).value = S.note || '';
     car.addEventListener('input', function (e) {
       var t = e.target;
       if (t.matches('[data-zona]')) { S.zona = t.value; if (S.zona === 'ritiro') segna('indirizzo', false); }
       if (t.closest('label') && t.value.trim()) segna(['zona', 'nome', 'indirizzo'].filter(function (k) { return t.hasAttribute('data-' + k); })[0], false);
+      if (t.name === 'tipo') S.tipo = +t.value;
       if (t.matches('[data-nome]')) S.nome = t.value.trim();
       if (t.matches('[data-indirizzo]')) S.indirizzo = t.value.trim();
       if (t.matches('[data-note]')) S.note = t.value.trim();
@@ -257,7 +258,7 @@
     var i = $('input:checked', b), v = i && voce(i.value); if (!v) return;
     if (PZ) $('[data-prezzo-scelto]', b).textContent = euro(v.prezzo);
     var l = litri(v); if (PZ) $('[data-litro]', b).textContent = l && l !== 1 ? euro(v.prezzo / l) + T(' al litro', ' per litre') : '';
-    $('.agg', b).dataset.id = v.id; $('[data-didascalia]', b).hidden = !i.hasAttribute('data-altra');
+    $('.agg', b).dataset.id = v.id; var dd = $('[data-didascalia]', b); dd.hidden = !i.dataset.altra; dd.textContent = i.dataset.altra || '';
     $$('.banco-foto img', b).forEach(function (f) { f.classList.toggle('on', f.dataset.nome === i.dataset.foto); });
     disegna();
   }
@@ -311,21 +312,25 @@
     $('[data-intesta]', I).textContent = (cl ? 'Cliente: ' + cl + ' · ' : '') + new Date().toLocaleDateString('it-IT') + (z ? ' · Consegna: ' + z.zona : '');
   }
   if (I) {
-    $$('[data-pz]', I).forEach(function (n) { var v = voce(n.closest('[data-voce]').dataset.voce); if (v) n.value = n.dataset.listino = v.prezzo.toFixed(2); });
+    /* due listini: i prezzi ricordati restano in questo browser */
+    var LI = {}; try { LI = JSON.parse(localStorage.getItem('medei-listini')) || {}; } catch (e) {}
+    var listino = function () { var k = LI[$('select[data-listino]', I).value] || {}; $$('[data-pz]', I).forEach(function (n) { var id = n.closest('[data-voce]').dataset.voce, v = voce(id); n.value = n.dataset.listino = (k[id] !== undefined ? k[id] : v ? v.prezzo : 0).toFixed(2); }); };
+    listino(); $('select[data-listino]', I).addEventListener('change', listino);
     /* il messaggio del cliente contiene la richiesta: la leggo e riempio il preventivo */
     $('[data-incolla]', I).addEventListener('input', function () {
       var m = /#([A-Z0-9]{6})\.([\w-]+)/.exec(this.value), es = $('[data-esito]', I), t, x; es.className = 'solo-schermo'; if (!this.value.trim()) { es.textContent = ''; return; }
       try { t = da64(m[2]); x = JSON.parse(t); } catch (e) {}
       if (!x || firma(t) !== m[1]) { es.className = 'solo-schermo errore'; es.textContent = 'Non trovo una richiesta valida: copia il messaggio intero, compreso il link.'; return; }
       $$('[data-voce]', I).forEach(function (tr) { var r = x[1].filter(function (k) { return k[0] === tr.dataset.voce; })[0]; $('.passo input', tr).value = r ? r[1] : 0; $('[data-pz]', tr).value = $('[data-pz]', tr).dataset.listino; });
-      $('[data-zona]', I).value = x[2]; $('[data-cliente]', I).value = x[4]; $('[data-dove]', I).value = x[5]; $('[data-sconto]', I).value = 0; $('[data-numero]', I).value = ''; I._r = perDisegno(x, m[1]).num;
-      es.textContent = 'Richiesta ' + I._r + ' caricata.' + (x[8] ? ' Sostituisce ' + x[8] + '.' : '') + (x[6] ? ' Note del cliente: ' + x[6] : '');
+      $('[data-zona]', I).value = x[2]; $('[data-cliente]', I).value = x[4]; $('[data-dove]', I).value = x[5]; $('select[data-listino]', I).value = x[9] ? '1' : '0'; listino(); $('[data-sconto]', I).value = 0; $('[data-numero]', I).value = ''; I._r = perDisegno(x, m[1]).num;
+      es.textContent = 'Richiesta ' + I._r + ' caricata.' + (x[9] ? ' È un negozio o ristorante: controlla il listino.' : '') + (x[8] ? ' Sostituisce ' + x[8] + '.' : '') + (x[6] ? ' Note del cliente: ' + x[6] : '');
     });
     I.addEventListener('input', interno);
     I.addEventListener('click', function (e) {
       var b = e.target.closest('button,a'); if (!b) return;
       if (b.matches('[data-piu],[data-meno]')) { var n = $('input', b.parentNode); n.value = Math.max(0, (parseInt(n.value, 10) || 0) + (b.matches('[data-piu]') ? 1 : -1)); interno(); }
       if (b.matches('[data-pdf]')) window.print();
+      if (b.matches('[data-ricorda]')) { var kk = {}; $$('[data-pz]', I).forEach(function (n) { kk[n.closest('[data-voce]').dataset.voce] = parseFloat(String(n.value).replace(',', '.')) || 0; }); LI[$('select[data-listino]', I).value] = kk; var fatto = true; try { localStorage.setItem('medei-listini', JSON.stringify(LI)); } catch (er) { fatto = false; } listino(); b.textContent = fatto ? 'Prezzi ricordati su questo computer' : 'Non riesco a salvarli su questo browser'; setTimeout(function () { b.textContent = 'Ricorda questi prezzi per questo listino'; }, 2500); }
       if (b.matches('[data-immagine]')) { if (!I._o) { b.textContent = 'Scegli prima i prodotti'; setTimeout(function () { b.textContent = 'Manda il preventivo come immagine'; }, 1800); } else dipingi(I._o).then(function (bl) { return manda(bl, 'Preventivo-Medei'); }).then(function (t) { if (t) { b.textContent = t; setTimeout(function () { b.textContent = 'Manda il preventivo come immagine'; }, 5000); } }); }
       if (b.matches('[data-svuota]')) { $$('[data-voce]', I).forEach(function (r) { $('.passo input', r).value = 0; $('[data-pz]', r).value = $('[data-pz]', r).dataset.listino; }); I._r = ''; ['incolla', 'dove', 'numero', 'zona'].forEach(function (k) { $('[data-' + k + ']', I).value = ''; }); $('[data-esito]', I).textContent = ''; $('[data-sconto]', I).value = 0; $('[data-cliente]', I).value = ''; interno(); }
       if (b.matches('[data-invia]') && !I._t) e.preventDefault();

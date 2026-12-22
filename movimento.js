@@ -81,7 +81,7 @@
         A.d = 1; giro += v * .55; ruote.forEach(function (r, i) { r.style.transform = 'rotate(' + (giro * (i === 1 ? .62 : 1)).toFixed(1) + 'deg)'; }); posa(A, x, -Math.abs(Math.sin(passi * 3)) * 1.4 * dolce, Math.sin(passi * 2.2) * .8 * dolce);
       } else if (chi === 'legna') {
         posa(A, x, 0, 0); var piega = Math.max(-16, Math.min(16, -v * 1.4)); fl.forEach(function (f, i) { f.style.transform = 'skewX(' + (piega * (1 - i * .2) + Math.sin(t * (7 + i * 2.6) + i) * (3.5 - i * .6)).toFixed(1) + 'deg) scale(' + (1 + Math.sin(t * (9 + i * 3)) * .05).toFixed(3) + ',' + (1 + Math.sin(t * (11 + i * 4) + i) * .09 + vv * .006).toFixed(3) + ')'; });
-        giro += (.045 + vv * .03) * k; while (giro > 1) { giro--; fumo.push({ x: x + A.w * (.5 + (Math.random() - .5) * .24), y: H - A.e.offsetHeight * .93, r: 3 + Math.random() * 3, a: 0, v: .42 + Math.random() * .4, s: (Math.random() - .5) * .3, t: 0, d: 1 + Math.random() }); }
+        giro += (.045 + vv * (W > 820 ? .06 : .03)) * k; while (giro > 1) { giro--; fumo.push({ x: x + A.w * (.5 + (Math.random() - .5) * .24), y: H - A.e.offsetHeight * .93, r: (W > 820 ? 6 : 3) + Math.random() * 3, a: 0, v: .42 + Math.random() * .4, s: (Math.random() - .5) * .3, t: 0, d: 1 + Math.random() }); }
         cx.clearRect(0, 0, W, H); for (var i = fumo.length; i--;) { var q = fumo[i]; q.t += k; var u = q.t / (110 * q.d); if (u >= 1) { fumo.splice(i, 1); continue; } q.y -= q.v * k; q.x += (q.s + Math.sin(q.t * .045 + q.d * 9) * .32) * k; q.r += .15 * k; var al = Math.min(1, u * 7) * Math.pow(1 - u, 1.5) * .42; cx.globalAlpha = al; cx.drawImage(sbuffo, q.x - q.r, q.y - q.r, q.r * 2, q.r * 2); } cx.globalAlpha = 1;
       }
     });
@@ -92,25 +92,18 @@
     /* --- entrata: il logo, il nome dietro l'olivo, la goccia che cade --- */
     var ero = $('.eroe');
     if (ero) {
-      var nom = $('.eroe-nome', ero), sc = $('.eroe-scena', ero), log = $('.marchio', nom), tl = G.timeline({ defaults: { ease: OUT } });
-      tl.from(log, { yPercent: -60, autoAlpha: 0, duration: 1.2 }, .1)
-        .from('.eroe-nome h1 span', { yPercent: 70, autoAlpha: 0, duration: 1.6, stagger: .14 }, .25)
-        .from('.eroe-testo > *', { y: 26, autoAlpha: 0, duration: 1.1, stagger: .12 }, .9);
+      var nom = $('.eroe-nome', ero), sc = $('.eroe-scena', ero), log = $('.marchio', nom);
       /* scendendo, il nome tramonta dietro la collina */
       G.to(nom, { y: function () { return sc.offsetHeight * .5; }, ease: 'none', scrollTrigger: { trigger: ero, start: 'top top', end: 'bottom top', scrub: true, invalidateOnRefresh: true } });
     }
     var tes = $('.testa');
     if (tes) {
-      var h = $('h1', tes), sp = window.SplitText ? SplitText.create(h, { type: 'lines', mask: 'lines' }) : null;
-      G.timeline({ defaults: { ease: OUT } }).from(sp ? sp.lines : h, { yPercent: 105, duration: 1.3, stagger: .1, onComplete: function () { if (sp) sp.revert(); } }, .1).from('.testa-testo > :not(h1)', { y: 22, autoAlpha: 0, duration: 1, stagger: .1 }, .5);
       G.to('.testa-quadro', { yPercent: 16, ease: 'none', scrollTrigger: { trigger: tes, start: 'top top', end: 'bottom top', scrub: true } });
     }
     /* --- le parole si accendono leggendo --- */
-    $$('[data-parole]').forEach(function (p) { if (!window.SplitText) return; var s = SplitText.create(p, { type: 'words' }); G.fromTo(s.words, { opacity: .18 }, { opacity: 1, stagger: .1, ease: 'none', scrollTrigger: { trigger: p, start: 'top 80%', end: 'bottom 52%', scrub: true } }); });
+    $$('[data-parole]').forEach(function (p) { if (!window.SplitText) return; var s = SplitText.create(p, { type: 'words', aria: 'none' }); G.fromTo(s.words, { opacity: .62 }, { opacity: 1, stagger: .1, ease: 'none', scrollTrigger: { trigger: p, start: 'top 80%', end: 'bottom 52%', scrub: true } }); });
     /* --- foto piene: respirano piano --- */
     $$('.piena img, .famiglia-foto img').forEach(function (im) { G.fromTo(im, { scale: 1.14 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: im.closest('.piena, .famiglia-foto'), start: 'top bottom', end: 'bottom bottom', scrub: true } }); });
-    /* --- percorso dell'olio: i numeri si accendono quando arrivi --- */
-    $$('.percorso li').forEach(function (l) { G.fromTo($('b', l), { opacity: .16 }, { opacity: 1, duration: .6, scrollTrigger: { trigger: l, start: 'top 58%', toggleActions: 'play none none reverse' } }); });
     window.addEventListener('load', function () { ST.refresh(); });
   }
   (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(avvia);
