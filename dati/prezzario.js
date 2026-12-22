@@ -1,11 +1,8 @@
-/* PREZZARIO AZIENDA MEDEI
-   Per cambiare un prezzo modifica il numero dopo "prezzo" (o "costo" per le spedizioni) e salva.
-   Usa il punto per i decimali: 7.50
-   "unita": testo accanto al prezzo, per esempio "al kg" oppure "forma da 1,2 kg". Compare nello shop, nel carrello e nel messaggio.
-   "unita_en": lo stesso testo in inglese.
-   "disponibile": metti false quando un prodotto e' finito: sul sito non si potra' aggiungere al carrello.
-   In alternativa incolla in "foglio" i link CSV di un Google Sheet (vedi LEGGIMI.txt). */
+/* AZIENDA MEDEI: prodotti e spedizioni.
+   "disponibile": false quando un prodotto e' finito. "costo": spedizione, con il punto per i decimali.
+   Qui non ci sono prezzi dei prodotti: stanno solo nel preventivo interno. */
 window.MEDEI = {
+  "mostra_prezzi": false,
   "whatsapp": "393317294483",
   "foglio": {
     "prodotti": "",
@@ -18,9 +15,6 @@ window.MEDEI = {
       "nome": "Formaggio fresco di pecora",
       "nome_en": "Fresh sheep's milk cheese",
       "formato": "",
-      "prezzo": 25.0,
-      "unita": "peso da confermare",
-      "unita_en": "weight to be confirmed",
       "disponibile": true
     },
     {
@@ -29,9 +23,6 @@ window.MEDEI = {
       "nome": "Formaggio stagionato di pecora",
       "nome_en": "Aged sheep's milk cheese",
       "formato": "",
-      "prezzo": 27.0,
-      "unita": "peso da confermare",
-      "unita_en": "weight to be confirmed",
       "disponibile": true
     },
     {
@@ -40,8 +31,6 @@ window.MEDEI = {
       "nome": "Olio EVO - 100% Moraiolo",
       "nome_en": "EVO Oil - 100% Moraiolo",
       "formato": "0,25 L",
-      "prezzo": 6.0,
-      "unita": "",
       "disponibile": true
     },
     {
@@ -50,8 +39,6 @@ window.MEDEI = {
       "nome": "Olio EVO - 100% Moraiolo",
       "nome_en": "EVO Oil - 100% Moraiolo",
       "formato": "0,5 L",
-      "prezzo": 10.0,
-      "unita": "",
       "disponibile": true
     },
     {
@@ -60,8 +47,6 @@ window.MEDEI = {
       "nome": "Olio EVO - 100% Moraiolo",
       "nome_en": "EVO Oil - 100% Moraiolo",
       "formato": "0,75 L",
-      "prezzo": 15.0,
-      "unita": "",
       "disponibile": true
     },
     {
@@ -70,8 +55,6 @@ window.MEDEI = {
       "nome": "Olio EVO - 100% Moraiolo",
       "nome_en": "EVO Oil - 100% Moraiolo",
       "formato": "1 L",
-      "prezzo": 20.0,
-      "unita": "",
       "disponibile": true
     },
     {
@@ -80,8 +63,6 @@ window.MEDEI = {
       "nome": "Olio EVO - 100% Moraiolo",
       "nome_en": "EVO Oil - 100% Moraiolo",
       "formato": "2 L",
-      "prezzo": 35.0,
-      "unita": "",
       "disponibile": true
     },
     {
@@ -90,8 +71,6 @@ window.MEDEI = {
       "nome": "Olio EVO - 100% Moraiolo",
       "nome_en": "EVO Oil - 100% Moraiolo",
       "formato": "3 L",
-      "prezzo": 52.0,
-      "unita": "",
       "disponibile": true
     },
     {
@@ -100,8 +79,6 @@ window.MEDEI = {
       "nome": "Olio EVO - 100% Moraiolo",
       "nome_en": "EVO Oil - 100% Moraiolo",
       "formato": "5 L",
-      "prezzo": 80.0,
-      "unita": "",
       "disponibile": true
     },
     {
@@ -110,8 +87,6 @@ window.MEDEI = {
       "nome": "Miele 0,5 kg",
       "nome_en": "Honey 0.5 kg",
       "formato": "",
-      "prezzo": 10.0,
-      "unita": "",
       "disponibile": true
     },
     {
@@ -120,8 +95,6 @@ window.MEDEI = {
       "nome": "Miele 1 kg",
       "nome_en": "Honey 1 kg",
       "formato": "",
-      "prezzo": 16.0,
-      "unita": "",
       "disponibile": true
     },
     {
@@ -130,9 +103,6 @@ window.MEDEI = {
       "nome": "Noci umbre in guscio",
       "nome_en": "Umbrian walnuts in shell",
       "formato": "",
-      "prezzo": 7.0,
-      "unita": "peso da confermare",
-      "unita_en": "weight to be confirmed",
       "disponibile": true
     },
     {
@@ -141,9 +111,6 @@ window.MEDEI = {
       "nome": "Lenticchie",
       "nome_en": "Lentils",
       "formato": "",
-      "prezzo": 7.0,
-      "unita": "peso da confermare",
-      "unita_en": "weight to be confirmed",
       "disponibile": true
     }
   ],
