@@ -11,7 +11,7 @@
 <meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#1C2416">
 <link rel="icon" href="../../img/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="../../img/favicon.png">
 <link rel="preload" href="../../font/bodoni-moda-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="../../font/hanken-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../../css/stile.css">
+<link rel="stylesheet" href="../../css/stile.css?v=31cdde1b">
 <script>document.documentElement.classList.add('js')</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Azienda Medei", "item": "https://aziendamedei.com/en/azienda-medei/"}, {"@type": "ListItem", "position": 2, "name": "", "item": "https://aziendamedei.com/en/privacy/"}]}</script>
 </head>
@@ -24,7 +24,7 @@
 <dialog class="carrello" id="carrello" aria-labelledby="car-t"><form method="dialog" class="car-testa"><h2 id="car-t">Your cart</h2><button class="chiudi" aria-label="Close">✕</button></form>
 <div class="car-corpo"><div class="car-vuoto" data-vuoto><p>Your cart is empty.</p><a class="btn" href="../../en/shop/" data-chiudi>Choose from the shop</a></div>
 <ul class="car-voci" data-voci></ul><button type="button" class="svuota" data-svuota data-pieno>Empty the cart</button><div class="car-consigli" data-consigli hidden><h3>Shipping stays the same if you add</h3><ul></ul></div>
-<div class="car-dati" data-pieno><label>Where do we deliver?<select data-zona><option value="">Choose the area</option><option value="ritiro">Pick-up at the farm (Coste di Trevi)</option><option value="umbria">Umbria</option><option value="italia">Italy (incl. Sicily, excl. Sardinia)</option><option value="sardegna">Sardinia</option><option value="eu1">Austria, Germany</option><option value="eu2">Belgium, France, Netherlands, Poland, Slovakia</option><option value="eu3">Portugal, Denmark, Spain, Hungary</option><option value="eu4">Greece, Sweden, Estonia, Lithuania, Latvia, Croatia</option></select><span class="errore" data-err="zona" hidden>Choose where we deliver, so we can add shipping.</span></label>
+<div class="car-dati" data-pieno><fieldset class="tipo"><legend>Who is it for?</legend><label><input type="radio" name="tipo" value="0" checked><span>For me</span></label><label><input type="radio" name="tipo" value="1"><span>Shop or restaurant</span></label></fieldset><label>Where do we deliver?<select data-zona><option value="">Choose the area</option><option value="ritiro">Pick-up at the farm (Coste di Trevi)</option><option value="umbria">Umbria</option><option value="italia">Italy (incl. Sicily, excl. Sardinia)</option><option value="sardegna">Sardinia</option><option value="eu1">Austria, Germany</option><option value="eu2">Belgium, France, Netherlands, Poland, Slovakia</option><option value="eu3">Portugal, Denmark, Spain, Hungary</option><option value="eu4">Greece, Sweden, Estonia, Lithuania, Latvia, Croatia</option></select><span class="errore" data-err="zona" hidden>Choose where we deliver, so we can add shipping.</span></label>
 <label>Full name<input type="text" data-nome autocomplete="name"><span class="errore" data-err="nome" hidden>Write your name.</span></label>
 <label data-solo-consegna>Delivery address<input type="text" data-indirizzo autocomplete="street-address" placeholder="Street, number, postcode, town"><span class="errore" data-err="indirizzo" hidden>Write street, postcode and town.</span></label>
 <label>Notes <small>optional</small><textarea rows="2" data-note></textarea></label></div></div>
@@ -36,8 +36,8 @@
 <nav class="bassa" aria-label="Quick actions"><a href="../../en/shop/">Products</a><button type="button" data-carrello>Cart <b data-tot-bassa></b></button><a class="v" href="https://wa.me/393317294483?text=Hello%20Luca%2C%20I%20would%20like%20some%20information%20about%20Azienda%20Medei."><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.600 15.100L2 22l5-1.300A10 10 0 1 0 12 2Zm0 1.800a8.200 8.200 0 1 1-4.200 15.200l-.300-.200-3 .800.800-2.900-.200-.300A8.200 8.200 0 0 1 12 3.800Zm-3.100 4c-.200 0-.500.100-.700.400-.300.300-1 1-1 2.300s1 2.600 1.100 2.800c.100.200 1.900 3 4.700 4.100 2.300.900 2.800.700 3.300.700.500-.100 1.600-.700 1.800-1.300.200-.600.200-1.200.200-1.300l-.500-.300-1.900-.900c-.300-.100-.400-.100-.600.100l-.900 1.100c-.100.200-.300.200-.600.100-.300-.200-1.100-.400-2.100-1.300-.800-.700-1.300-1.600-1.500-1.900-.100-.300 0-.400.100-.500l.400-.500.300-.500v-.400l-.900-2.100c-.200-.500-.400-.500-.600-.500Z"/></svg><span class="solo-voce">WhatsApp</span></a></nav>
 
 <p class="solo-voce" id="annuncio" aria-live="polite"></p>
-<script src="../../dati/prezzario.js"></script>
-<script src="../../js/sito.js" defer></script>
+<script src="../../dati/prezzario.js?v=31cdde1b"></script>
+<script src="../../js/sito.js?v=31cdde1b" defer></script>
 
 </body>
 </html>
