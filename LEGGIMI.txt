@@ -21,3 +21,12 @@ PUBBLICARE SU aziendamedei.com
   Hosting attuale (Plesk/Apache): carica tutto in httpdocs al posto di WordPress, compreso .htaccess
   (contiene i redirect 301 dai vecchi indirizzi). Poi invia sitemap.xml in Search Console.
   Tieni il backup di WordPress per qualche mese.
+
+
+COME ARRIVA L'ORDINE
+Il cliente prepara l'ordine nel carrello e lo manda a Luca in due passaggi: apre la chat (il messaggio e' gia' scritto) e invia l'immagine.
+Il messaggio contiene anche un link: aprendolo si rivede lo stesso ordine e il sito dice se e' integro.
+WhatsApp non permette a un sito di allegare da solo un'immagine: per questo serve il secondo tocco.
+
+PESI
+In dati/prezzario.js formaggi, noci e lenticchie hanno "peso da confermare". Scrivi li' il peso vero, per esempio "al kg" (e in inglese in "unita_en").

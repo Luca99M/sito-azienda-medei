@@ -1,4 +1,5 @@
 User-agent: *
 Disallow: /preventivo-interno/
+Disallow: /ordine/
 
 Sitemap: https://aziendamedei.com/sitemap.xml

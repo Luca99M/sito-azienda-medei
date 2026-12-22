@@ -1,4 +1,4 @@
-/* Azienda Medei - movimento: il filo d'olio, l'olivo, le stagioni (GSAP + Lenis) */
+/* Azienda Medei - movimento: l'olivo, i compagni di strada, le stagioni (GSAP + Lenis) */
 (function () {
   'use strict';
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -28,6 +28,7 @@
       b.addEventListener('click', function () { var r = sta.getBoundingClientRect().top + window.scrollY, y = r + (sta.offsetHeight - window.innerHeight) * (i + .5) / f.length; lenis ? lenis.scrollTo(y) : window.scrollTo({ top: y, behavior: 'smooth' }); });
       li.appendChild(b); ol.appendChild(li);
     });
+    if (stretto.matches) { sta.classList.add('scorri'); var s1 = document.createElement('small'); s1.textContent = sta.dataset.adesso; $('h3', f[0]).appendChild(s1); return; }
     sta.classList.add('viva'); var voci = $$('li', ol), n = f.length, prec = -1;
     function agg(p) {
       var t = p * n, k = Math.min(n - 1, Math.floor(t));
@@ -40,40 +41,47 @@
     ST.create({ trigger: sta, start: 'top top', end: 'bottom bottom', onUpdate: function (s) { agg(s.progress); }, onRefresh: function (s) { agg(s.progress); } }); agg(0);
   })();
 
-  /* ---------------- il filo d'olio ---------------- */
-  var filo = (function () {
-    var sez = $$('[data-filo]', main); if (!sez.length) return null;
-    var svg = document.createElementNS(NS, 'svg'), goc = document.createElement('span'), seg = [], Y0 = 0, Y1 = 0, y = -1, fine = $('[data-filo-fine]', main);
-    svg.setAttribute('class', 'filo'); svg.setAttribute('aria-hidden', 'true'); goc.className = 'filo-goccia'; goc.setAttribute('aria-hidden', 'true');
-    goc.innerHTML = '<svg viewBox="0 0 20 28"><path d="M10 0C10 0 1 12 1 18.500a9 9 0 0 0 18 0C19 12 10 0 10 0Z"/></svg>';
-    main.appendChild(svg); main.appendChild(goc);
-    function pezzo(d, a, b) { if (b - a < 2) return; var o = { a: a, b: b, p: [] }; ['f1', 'f2'].forEach(function (c) { var p = document.createElementNS(NS, 'path'); p.setAttribute('d', d); p.setAttribute('class', c); svg.appendChild(p); o.p.push(p); }); o.l = o.p[0].getTotalLength(); o.p.forEach(function (p) { p.style.strokeDasharray = o.l + ' ' + (o.l + 20); p.style.strokeDashoffset = o.l; }); o.t = 0; seg.push(o); }
-    function traccia() {
-      while (svg.firstChild) svg.removeChild(svg.firstChild); seg = []; y = -1;
-      var W = main.clientWidth, H = main.offsetHeight, m0 = main.getBoundingClientRect().top, st = stretto.matches, lato = parseFloat(getComputedStyle($('.wrap')).paddingLeft) || 22;
-      svg.setAttribute('width', W); svg.setAttribute('height', H); svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
-      var sx = st ? 9 : Math.max(16, lato * .42), dx = W - sx, alt = st ? 84 : Math.min(220, W * .13), mar = $('.eroe-nome .marchio'), x = mar ? mar.getBoundingClientRect().left + mar.getBoundingClientRect().width / 2 : W / 2, yy = null;
-      sez.forEach(function (s, i) {
-        var top = s.getBoundingClientRect().top - m0, q = s.dataset.filo, nx = q === 'sx' ? sx : q === 'dx' ? dx : q === 'asse' ? (st ? lato + 3 : W / 2) : W / 2, stac = parseFloat(getComputedStyle(s).paddingTop) || 0;
-        if (yy === null) { yy = top; Y0 = top; }
-        /* attraversa lo spazio vuoto in cima alla sezione */
-        var a = Math.max(yy, top + (i ? -alt * .15 : 0)), b = Math.min(a + alt, top + Math.max(60, stac * .82));
-        if (i && stac < 40) { b = top - (st ? 8 : 24); a = Math.max(yy, b - alt * .8); }
-        if (a > yy) pezzo('M' + x + ' ' + yy + 'V' + a, yy, a);
-        var h = b - a; pezzo('M' + x + ' ' + a + 'C' + x + ' ' + (a + h * .62) + ' ' + nx + ' ' + (a + h * .38) + ' ' + nx + ' ' + b, a, b); x = nx; yy = b;
-      });
-      if (fine) { var f = fine.getBoundingClientRect().top - m0 + 10; if (f > yy) { pezzo('M' + x + ' ' + yy + 'V' + f, yy, f); yy = f; } }
-      Y1 = yy; muovi(true);
-    }
-    function muovi(sub) {
-      var vuole = fermo ? Y1 : Math.min(Y1, Math.max(Y0, window.scrollY + window.innerHeight * .58 - (main.getBoundingClientRect().top + window.scrollY)));
-      var n = sub === true || y < 0 ? vuole : y + (vuole - y) * .16; if (Math.abs(n - vuole) < .4) n = vuole; if (n === y) return; y = n;
-      var P = null;
-      seg.forEach(function (s) { var t = Math.max(0, Math.min(1, (y - s.a) / (s.b - s.a))); if (t !== s.t) { s.t = t; s.p.forEach(function (p) { p.style.strokeDashoffset = s.l * (1 - t); }); } if (y >= s.a && y <= s.b) P = s.p[0].getPointAtLength(s.l * t); });
-      if (P) goc.style.transform = 'translate(' + P.x + 'px,' + (P.y + 12) + 'px)'; goc.style.opacity = fermo || y <= Y0 + 1 || y >= Y1 - 1 ? 0 : 1;
-      if (fine) fine.style.opacity = y >= Y1 - 1 ? 1 : 0;
-    }
-    var to; new ResizeObserver(function () { clearTimeout(to); to = setTimeout(traccia, 120); }).observe(main); ST.addEventListener('refresh', traccia); traccia(); G.ticker.add(muovi); return { traccia: traccia };
+  /* ---------------- i compagni di strada: uno per pagina, camminano quanto scorri ---------------- */
+  var com = $('.compagno');
+  if (com && !fermo) (function () {
+    var chi = com.dataset.chi, W = 0, H = 0, dpr = Math.min(2, window.devicePixelRatio || 1), max = 1, y = window.scrollY, yp = y, giro = 0, verso = 1, quieto = 0, passi = 0, attivo = false;
+    function el(n) { var e = $('.p-' + n, com); return e && { e: e, x: null, w: e.offsetWidth, d: 1, f: 0, g: e.firstChild }; }
+    var A = { home: el('trattore'), olio: el('oliva'), formaggi: el('pecora'), noci: el('scoiattolo'), legna: el('fiamma'), shop: el('ape') }[chi], B = el('agnello') || el('noce'), scia = $('.scia', com), cv = $('canvas', com), cx = chi === 'legna' ? cv.getContext('2d') : null, fumo = [];
+    if (!cx) cv.remove();
+    var G1 = function (s) { return A && $$(s, A.e); }, zA = G1('.z'), zB = B ? $$('.z', B.e) : [], ruote = G1('.ruota'), ali = G1('.ala'), fl = [G1('.f-a')[0], G1('.f-b')[0], G1('.f-c')[0]], coda = G1('.coda')[0];
+    function misura() { W = com.clientWidth; H = com.clientHeight; A.w = A.e.offsetWidth; if (B) B.w = B.e.offsetWidth; max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight); if (cx) { cv.width = W * dpr; cv.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0); } }
+    misura(); new ResizeObserver(misura).observe(document.body); window.addEventListener('resize', misura);
+    function posa(o, x, yy, r) { o.e.style.transform = 'translate(' + x.toFixed(1) + 'px,' + (yy || 0).toFixed(1) + 'px) rotate(' + (r || 0).toFixed(1) + 'deg) scaleX(' + o.d + ')'; }
+    function gambe(z, f, a) { z.forEach(function (g, i) { g.style.transform = 'rotate(' + (Math.sin(f + (i % 2 ? Math.PI : 0) + (i > 1 ? .5 : 0)) * a).toFixed(1) + 'deg)'; }); }
+    G.ticker.add(function (t, dt) {
+      var k = Math.min(3, dt / 16.7), su = window.scrollY; y += (su - y) * (1 - Math.pow(.86, k)); var v = y - yp; yp = y; if (Math.abs(v) < .02) v = 0;
+      var vede = su > window.innerHeight * .25; if (vede !== attivo) { attivo = vede; com.classList.toggle('on', vede); } if (!attivo) { quieto = 0; return; }
+      if (Math.abs(v) > .6) { verso = v > 0 ? 1 : -1; quieto = 0; } else quieto += dt;
+      com.classList.toggle('ferma', quieto > 1300);
+      var vv = Math.min(26, Math.abs(v)), corsa = W - A.w - 24, spazio = B && chi === 'formaggi' ? B.w * .92 : 0, p = Math.max(0, Math.min(1, y / max)), x = 12 + spazio + p * (corsa - spazio), dolce = Math.min(1, vv / 5); passi += vv * .021;
+      A.x = x;
+      if (chi === 'formaggi') {
+        A.d = verso; gambe(zA, passi * 1.6, 24 * dolce); posa(A, x, -Math.abs(Math.sin(passi * 1.6)) * 2.2 * dolce);
+        var m = verso > 0 ? x - B.w * .96 : x + A.w * .98; m = Math.max(4, Math.min(W - B.w - 4, m)); if (B.x === null) B.x = m; var px = B.x; B.x += (m - B.x) * (1 - Math.pow(.965, k));
+        /* l'agnellino parte dopo e saltella per raggiungerla */
+        B.f += (vv - B.f) * (1 - Math.pow(.95, k)); var bd = B.x - px, corre = Math.min(1, Math.max(B.f / 5, Math.abs(bd) * 1.6)); if (Math.abs(bd) > .12) B.d = bd > 0 ? 1 : -1; else if (quieto > 500) B.d = A.d; giro += (B.f * .034 + Math.abs(bd) * .16);
+        gambe(zB, giro * 1.5, 32 * corre); posa(B, B.x, -Math.abs(Math.sin(giro * 1.5)) * 6 * corre);
+      } else if (chi === 'noci') {
+        A.d = verso; var fine = p > .985, salto = Math.abs(Math.sin(passi * 1.15)); posa(A, x - 16 * p, -salto * 11 * dolce, verso * Math.cos(passi * 2.3) * 7 * dolce); gambe(zA, passi * 2.3, 26 * dolce); if (coda) coda.style.transform = 'rotate(' + (Math.sin(t * 2.2) * 3 + Math.sin(passi * 2.3) * 9 * dolce).toFixed(1) + 'deg)';
+        B.f += (vv - B.f) * (1 - Math.pow(.93, k)); var fuga = fine ? -B.w * .55 : 5 + B.f * 1.5, n = verso > 0 ? x - 16 * p + A.w + fuga : x - B.w - fuga; n = Math.max(2, Math.min(W - B.w - 2, n)); if (B.x === null) B.x = n; var pn = B.x; B.x += (n - B.x) * (1 - Math.pow(.84, k)); giro += (B.x - pn) * 4 + verso * vv * .9; B.d = 1;
+        posa(B, B.x, -Math.abs(Math.sin(passi * 1.7)) * 5 * dolce - (fine ? 9 : 0), giro);
+      } else if (chi === 'olio') {
+        giro += v * .42 + 0; posa(A, x, 0, giro); scia.style.transform = 'scaleX(' + ((x + A.w * .5) / W).toFixed(4) + ')';
+      } else if (chi === 'shop') {
+        A.d = verso; posa(A, x, -16 - Math.sin(t * 2.1) * 6 - Math.sin(passi * .7) * 12, verso * (Math.cos(t * 2.1) * 3 + Math.min(12, vv))); ali.forEach(function (a, i) { a.style.transform = 'rotate(' + (Math.sin(t * 60 + i) * 16).toFixed(0) + 'deg) scaleY(' + (.8 + Math.abs(Math.sin(t * 47)) * .25).toFixed(2) + ')'; });
+      } else if (chi === 'home') {
+        A.d = 1; giro += v * .55; ruote.forEach(function (r, i) { r.style.transform = 'rotate(' + (giro * (i === 1 ? .62 : 1)).toFixed(1) + 'deg)'; }); posa(A, x, -Math.abs(Math.sin(passi * 3)) * 1.4 * dolce, Math.sin(passi * 2.2) * .8 * dolce);
+      } else if (chi === 'legna') {
+        posa(A, x, 0, 0); var piega = Math.max(-16, Math.min(16, -v * 1.4)); fl.forEach(function (f, i) { f.style.transform = 'skewX(' + (piega * (1 - i * .2) + Math.sin(t * (7 + i * 2.6) + i) * (3.5 - i * .6)).toFixed(1) + 'deg) scale(' + (1 + Math.sin(t * (9 + i * 3)) * .05).toFixed(3) + ',' + (1 + Math.sin(t * (11 + i * 4) + i) * .09 + vv * .006).toFixed(3) + ')'; });
+        giro += (.05 + vv * .05) * k; while (giro > 1) { giro--; fumo.push({ x: x + A.w * (.5 + (Math.random() - .5) * .24), y: H - A.e.offsetHeight * .93, r: 3 + Math.random() * 3, a: 0, v: .42 + Math.random() * .4, s: (Math.random() - .5) * .3, t: 0, d: 1 + Math.random() }); }
+        cx.clearRect(0, 0, W, H); for (var i = fumo.length; i--;) { var q = fumo[i]; q.t += k; var u = q.t / (110 * q.d); if (u >= 1) { fumo.splice(i, 1); continue; } q.y -= q.v * k; q.x += (q.s + Math.sin(q.t * .045 + q.d * 9) * .32) * k; q.r += .15 * k; var al = Math.min(1, u * 7) * Math.pow(1 - u, 1.5) * .42, gr = cx.createRadialGradient(q.x, q.y, 0, q.x, q.y, q.r); gr.addColorStop(0, 'rgba(150,146,140,' + al + ')'); gr.addColorStop(1, 'rgba(150,146,140,0)'); cx.fillStyle = gr; cx.beginPath(); cx.arc(q.x, q.y, q.r, 0, 6.3); cx.fill(); }
+      }
+    });
   })();
   if (fermo) return;
 
@@ -81,11 +89,10 @@
     /* --- entrata: il logo, il nome dietro l'olivo, la goccia che cade --- */
     var ero = $('.eroe');
     if (ero) {
-      var nom = $('.eroe-nome', ero), sc = $('.eroe-scena', ero), log = $('.marchio', nom), goc = $('.eroe-goccia', ero), tl = G.timeline({ defaults: { ease: OUT } });
+      var nom = $('.eroe-nome', ero), sc = $('.eroe-scena', ero), log = $('.marchio', nom), tl = G.timeline({ defaults: { ease: OUT } });
       tl.from(log, { yPercent: -60, autoAlpha: 0, duration: 1.2 }, .1)
         .from('.eroe-nome h1 span', { yPercent: 70, autoAlpha: 0, duration: 1.6, stagger: .14 }, .25)
-        .from('.eroe-testo > *', { y: 26, autoAlpha: 0, duration: 1.1, stagger: .12 }, .9)
-        .add(function () { var a = log.getBoundingClientRect(), b = sc.getBoundingClientRect(); G.set(goc, { left: a.left + a.width / 2, y: a.bottom - b.top - 8, scale: .2, autoAlpha: 1 }); G.timeline().to(goc, { scale: 1, duration: .7, ease: 'power2.out' }).to(goc, { y: b.height + 30, duration: 1.05, ease: 'power2.in' }); }, 1.1);
+        .from('.eroe-testo > *', { y: 26, autoAlpha: 0, duration: 1.1, stagger: .12 }, .9);
       /* scendendo, il nome tramonta dietro la collina */
       G.to(nom, { y: function () { return sc.offsetHeight * .5; }, ease: 'none', scrollTrigger: { trigger: ero, start: 'top top', end: 'bottom top', scrub: true, invalidateOnRefresh: true } });
     }
@@ -97,16 +104,9 @@
     }
     /* --- le parole si accendono leggendo --- */
     $$('[data-parole]').forEach(function (p) { if (!window.SplitText) return; var s = SplitText.create(p, { type: 'words' }); G.fromTo(s.words, { opacity: .18 }, { opacity: 1, stagger: .1, ease: 'none', scrollTrigger: { trigger: p, start: 'top 80%', end: 'bottom 52%', scrub: true } }); });
-    /* --- pila: la carta sotto arretra --- */
-    var car = $$('.carta'); car.forEach(function (c, i) {
-      if (car[i + 1]) G.fromTo(c, { scale: 1, filter: 'brightness(1)' }, { scale: .93, filter: 'brightness(.6)', ease: 'none', immediateRender: false, scrollTrigger: { trigger: car[i + 1], start: 'top bottom', end: 'top top', scrub: true } });
-      G.fromTo($('.carta-foto img', c), { scale: 1.14 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: c, start: 'top bottom', end: 'top top', scrub: true } });
-    });
-    /* --- la forma di pecorino ruzzola davvero: gira quanto cammina --- */
-    $$('[data-ruzzola]').forEach(function (r) { var w = function () { return window.innerWidth + r.offsetWidth; }; G.fromTo(r, { x: function () { return -r.offsetWidth; }, rotation: 0 }, { x: function () { return window.innerWidth; }, rotation: function () { return w() / (Math.PI * r.offsetWidth) * 360; }, ease: 'none', scrollTrigger: { trigger: r.parentNode, start: 'top bottom', end: 'bottom top', scrub: .6, invalidateOnRefresh: true } }); });
     /* --- foto piene: respirano piano --- */
-    $$('.piena > img, .famiglia-foto img').forEach(function (im) { G.fromTo(im, { scale: 1.14 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: im.parentNode, start: 'top bottom', end: 'bottom bottom', scrub: true } }); });
-    /* --- percorso dell'olio: i numeri si accendono quando arriva la goccia --- */
+    $$('.piena img, .famiglia-foto img').forEach(function (im) { G.fromTo(im, { scale: 1.14 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: im.closest('.piena, .famiglia-foto'), start: 'top bottom', end: 'bottom bottom', scrub: true } }); });
+    /* --- percorso dell'olio: i numeri si accendono quando arrivi --- */
     $$('.percorso li').forEach(function (l) { G.fromTo($('b', l), { opacity: .16 }, { opacity: 1, duration: .6, scrollTrigger: { trigger: l, start: 'top 58%', toggleActions: 'play none none reverse' } }); });
     window.addEventListener('load', function () { ST.refresh(); });
   }
