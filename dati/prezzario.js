@@ -1,6 +1,8 @@
 /* PREZZARIO AZIENDA MEDEI
    Per cambiare un prezzo modifica il numero dopo "prezzo" (o "costo" per le spedizioni) e salva.
    Usa il punto per i decimali: 7.50
+   "unita": testo accanto al prezzo, per esempio "al kg" (lascialo vuoto se il prezzo e' a pezzo).
+   "disponibile": metti false quando un prodotto e' finito: sul sito non si potra' aggiungere al carrello.
    In alternativa incolla in "foglio" i link CSV di un Google Sheet (vedi LEGGIMI.txt). */
 window.MEDEI = {
   "whatsapp": "393317294483",
@@ -15,7 +17,9 @@ window.MEDEI = {
       "nome": "Formaggio fresco di pecora",
       "nome_en": "Fresh sheep's milk cheese",
       "formato": "",
-      "prezzo": 25.0
+      "prezzo": 25.0,
+      "unita": "",
+      "disponibile": true
     },
     {
       "id": "formaggio-stagionato",
@@ -23,7 +27,9 @@ window.MEDEI = {
       "nome": "Formaggio stagionato di pecora",
       "nome_en": "Aged sheep's milk cheese",
       "formato": "",
-      "prezzo": 27.0
+      "prezzo": 27.0,
+      "unita": "",
+      "disponibile": true
     },
     {
       "id": "olio-025l",
@@ -31,7 +37,9 @@ window.MEDEI = {
       "nome": "Olio EVO - 100% Moraiolo",
       "nome_en": "EVO Oil - 100% Moraiolo",
       "formato": "0,25 L",
-      "prezzo": 6.0
+      "prezzo": 6.0,
+      "unita": "",
+      "disponibile": true
     },
     {
       "id": "olio-05l",
@@ -39,7 +47,9 @@ window.MEDEI = {
       "nome": "Olio EVO - 100% Moraiolo",
       "nome_en": "EVO Oil - 100% Moraiolo",
       "formato": "0,5 L",
-      "prezzo": 10.0
+      "prezzo": 10.0,
+      "unita": "",
+      "disponibile": true
     },
     {
       "id": "olio-075l",
@@ -47,7 +57,9 @@ window.MEDEI = {
       "nome": "Olio EVO - 100% Moraiolo",
       "nome_en": "EVO Oil - 100% Moraiolo",
       "formato": "0,75 L",
-      "prezzo": 15.0
+      "prezzo": 15.0,
+      "unita": "",
+      "disponibile": true
     },
     {
       "id": "olio-1l",
@@ -55,7 +67,9 @@ window.MEDEI = {
       "nome": "Olio EVO - 100% Moraiolo",
       "nome_en": "EVO Oil - 100% Moraiolo",
       "formato": "1 L",
-      "prezzo": 20.0
+      "prezzo": 20.0,
+      "unita": "",
+      "disponibile": true
     },
     {
       "id": "olio-2l",
@@ -63,7 +77,9 @@ window.MEDEI = {
       "nome": "Olio EVO - 100% Moraiolo",
       "nome_en": "EVO Oil - 100% Moraiolo",
       "formato": "2 L",
-      "prezzo": 35.0
+      "prezzo": 35.0,
+      "unita": "",
+      "disponibile": true
     },
     {
       "id": "olio-3l",
@@ -71,7 +87,9 @@ window.MEDEI = {
       "nome": "Olio EVO - 100% Moraiolo",
       "nome_en": "EVO Oil - 100% Moraiolo",
       "formato": "3 L",
-      "prezzo": 52.0
+      "prezzo": 52.0,
+      "unita": "",
+      "disponibile": true
     },
     {
       "id": "olio-5l",
@@ -79,7 +97,9 @@ window.MEDEI = {
       "nome": "Olio EVO - 100% Moraiolo",
       "nome_en": "EVO Oil - 100% Moraiolo",
       "formato": "5 L",
-      "prezzo": 80.0
+      "prezzo": 80.0,
+      "unita": "",
+      "disponibile": true
     },
     {
       "id": "miele-05",
@@ -87,7 +107,9 @@ window.MEDEI = {
       "nome": "Miele 0.5kg",
       "nome_en": "Honey 0.5 kg",
       "formato": "",
-      "prezzo": 10.0
+      "prezzo": 10.0,
+      "unita": "",
+      "disponibile": true
     },
     {
       "id": "miele-1",
@@ -95,7 +117,9 @@ window.MEDEI = {
       "nome": "Miele 1 kg",
       "nome_en": "Honey 1 kg",
       "formato": "",
-      "prezzo": 16.0
+      "prezzo": 16.0,
+      "unita": "",
+      "disponibile": true
     },
     {
       "id": "noci",
@@ -103,7 +127,9 @@ window.MEDEI = {
       "nome": "Noci Umbre in Guscio",
       "nome_en": "Umbrian walnuts in shell",
       "formato": "",
-      "prezzo": 7.0
+      "prezzo": 7.0,
+      "unita": "",
+      "disponibile": true
     },
     {
       "id": "lenticchie",
@@ -111,7 +137,9 @@ window.MEDEI = {
       "nome": "Lenticchie",
       "nome_en": "Lentils",
       "formato": "",
-      "prezzo": 7.0
+      "prezzo": 7.0,
+      "unita": "",
+      "disponibile": true
     }
   ],
   "spedizioni": [
