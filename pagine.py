@@ -8,7 +8,7 @@ def home(l):
     sub=t('Olio di Trevi, Formaggi e Noci di produzione propria in Umbria.','Italian olive oil, cheese and walnuts, all produced on our farm in Umbria.')
     s=f'''<section class="eroe"><div class="eroe-scena">{strato('olivo-trevi','olivo-alto','cielo',alt=t("Un olivo dell'azienda al tramonto, con Trevi sullo sfondo","One of our olive trees at sunset, with Trevi in the background"))}
 <div class="eroe-nome">{SVGLOGO}<h1><span>Azienda</span> <span>Medei</span></h1></div>{strato('olivo-primo-piano','olivo-alto-pp','pianta')}</div>
-<div class="eroe-testo wrap"><p>{sub}</p><p class="azioni">{bt('#compra',t("Compra l'olio","Buy the oil"))}{bt(c.u('shop'),t('Tutti i prodotti','All products'),'vuoto')}</p></div></section>
+<div class="eroe-testo wrap"><p>{sub}</p><p class="azioni">{bt('#compra',t("Scegli l'olio","Choose the oil"))}{bt(c.u('shop'),t('Tutti i prodotti','All products'),'vuoto')}</p></div></section>
 <section class="presenta"><div class="wrap"><h2>{t("Benvenuto nell'Azienda Medei","Welcome to Azienda Medei")}</h2><p class="grande" data-parole>{t("Coltiviamo olivi e noci e alleviamo pecore alle Coste di Trevi. L'olio lo facciamo nel nostro frantoio, il formaggio nel nostro caseificio.","We grow olives and walnuts and keep sheep at Coste di Trevi, in Umbria. We press the oil in our own mill and make the cheese in our own dairy.")}</p>
 <ul class="misure"><li><b>39</b> {t("ettari di oliveto","hectares of olive groves")}</li><li><b>{t("13.000","13,000")}</b> {t("olivi","olive trees")}</li><li><b>600</b> {t("pecore Lacaune","Lacaune sheep")}</li><li><b>3</b> {t("generazioni","generations")}</li></ul></div></section>'''
     s+=f'''<section class="reparto notte" id="olio"><div class="wrap">{banco_olio(c,t("L'olio di Trevi","Olive oil from Trevi"))}<p class="oltre"><a href="{c.u("olio")}">{t("Come lo facciamo, dall'albero alla bottiglia","How we make it, from tree to bottle")}</a></p></div></section>
@@ -90,14 +90,14 @@ def legna(l='it'):
 # ================================================================== SHOP
 def shop(l):
     c=C('shop',l); t=c.t
-    s=f'''<section class="shop-testa"><div class="wrap"><h1>{t("I nostri prodotti","Our products")}</h1><p>{t("Riempi il carrello e mandalo a Luca su WhatsApp. Paghi solo dopo la conferma.","Fill the cart and send it to Luca on WhatsApp. You pay only after we confirm.")}</p>
+    s=f'''<section class="shop-testa"><div class="wrap"><h1>{t("I nostri prodotti","Our products")}</h1><p>{t("Scegli cosa ti serve e manda la richiesta a Luca su WhatsApp: ti risponde con il preventivo.","Choose what you need and send the request to Luca on WhatsApp: he replies with a quote.")}</p>
 <nav class="salti" aria-label="{t("Categorie","Categories")}"><a href="#olio">{t("Olio","Olive oil")}</a><a href="#formaggi">{t("Formaggi","Cheese")}</a><a href="#miele">{t("Miele","Honey")}</a><a href="#altro">{t("Noci e lenticchie","Walnuts and lentils")}</a></nav></div></section>
 <section class="shop" id="olio"><div class="wrap">{banco_olio(c,t("Olio extravergine EVO","Extra virgin olive oil"))}</div></section>
 {kit(c)}<section class="shop riga" id="formaggi"><div class="wrap"><h2>{t("Formaggi","Cheese")}</h2><div class="griglia">{scheda(c,"formaggio-fresco")}{scheda(c,"formaggio-stagionato")}</div></div></section>
 <section class="shop riga" id="miele"><div class="wrap"><h2>{t("Miele","Honey")}</h2><div class="griglia">{scheda(c,"miele-05")}{scheda(c,"miele-1")}</div></div></section>
 <section class="shop riga" id="altro"><div class="wrap"><h2>{t("Noci e lenticchie","Walnuts and lentils")}</h2><div class="griglia">{scheda(c,"noci")}{scheda(c,"lenticchie")}</div></div></section>'''
     righe=''.join(f'<tr><th scope="row">{e(z["zona"] if l=="it" else z["zona_en"])}</th><td data-costo="{z["id"]}">{money(c,z["costo"]) if z["costo"] else t("Gratis","Free")}</td></tr>' for z in P['spedizioni'])
-    s+=f'''{passi(c)}<section class="spedizioni" id="spedizioni"><div class="wrap"><div><h2>{t("Spedizioni","Shipping")}</h2><p>{t("Un costo unico per ordine. Se passi in azienda il ritiro è gratuito.","One flat cost per order. Collection at the farm is free.")}</p><p>{t("Non paghi sul sito: ricevuto l'ordine ti scriviamo noi su WhatsApp con peso, giorno di consegna e modo di pagamento.","You don't pay on the site: once we get your order we write to you on WhatsApp with weight, delivery day and how to pay.")}</p>{f'<p>Cerchi la legna? Si ordina <a href="{c.u("legna")}">da questa pagina</a>.</p>' if l=='it' else ''}</div><table>{righe}</table></div></section>'''
+    s+=f'''{passi(c)}<section class="spedizioni" id="spedizioni"><div class="wrap"><div><h2>{t("Spedizioni","Shipping")}</h2><p>{t("Un costo unico per ordine. Se passi in azienda il ritiro è gratuito.","One flat cost per order. Collection at the farm is free.")}</p><p>{t("Non paghi sul sito: ricevuta la richiesta ti scriviamo noi su WhatsApp con prezzo, giorno di consegna e modo di pagamento.","You don't pay on the site: once we get your request we write to you on WhatsApp with the price, delivery day and how to pay.")}</p>{f'<p>Cerchi la legna? Si ordina <a href="{c.u("legna")}">da questa pagina</a>.</p>' if l=='it' else ''}</div><table>{righe}</table></div></section>'''
     s+=recensioni(c)+chiusura(c,t('Hai una domanda prima di ordinare?','A question before you order?'))
     return c,pagina(c,s,scuro=False)
 
@@ -113,16 +113,16 @@ def contatti(l):
 # ================================================================== INTERNO, 404
 def interno():
     c=C('interno','it','preventivo-interno/'); 
-    r=''.join(f'<tr data-voce="{v["id"]}"><th scope="row">{e(v["nome"])}{" "+v["formato"] if v["formato"] else ""}</th><td data-prezzo="{v["id"]}">{money(c,v["prezzo"])}</td><td><div class="passo"><button type="button" data-meno aria-label="Togli uno">−</button><input type="number" min="0" max="999" value="0" inputmode="numeric" aria-label="Quantità"><button type="button" data-piu aria-label="Aggiungi uno">+</button></div></td></tr>' for v in P['prodotti'])
+    r=''.join(f'<tr data-voce="{v["id"]}"><th scope="row">{e(v["nome"])}{" "+v["formato"] if v["formato"] else ""}</th><td><label class="pz"><input type="number" step="0.10" min="0" data-pz value="{v["prezzo"]:.2f}" data-listino="{v["prezzo"]:.2f}" inputmode="decimal" aria-label="Prezzo di {e(v["nome"])} {v["formato"]}"> €</label></td><td><div class="passo"><button type="button" data-meno aria-label="Togli uno">−</button><input type="number" min="0" max="999" value="0" inputmode="numeric" aria-label="Quantità"><button type="button" data-piu aria-label="Aggiungi uno">+</button></div></td></tr>' for v in P['prodotti'])
     z=''.join(f'<option value="{x["id"]}">{e(x["zona"])}</option>' for x in P['spedizioni'])
-    s=f'''<section class="interno" data-interno><div class="wrap"><h1>Preventivo interno</h1><p class="solo-schermo">A uso dell'azienda: stessi prezzi e stesse spedizioni del sito, con sconto e nome del cliente. Non compare su Google.</p><p class="solo-stampa" data-intesta></p>
-<div class="interno-griglia"><table><tbody>{r}</tbody></table><div class="interno-conto"><label>Cliente<input type="text" data-cliente></label><label>Numero WhatsApp del cliente<input type="tel" data-numero placeholder="328 405 5498"></label><label>Consegna<select data-zona><option value="">Scegli la zona</option>{z}</select></label><label>Sconto %<input type="number" data-sconto min="0" max="100" value="0" inputmode="decimal"></label>
+    s=f'''<section class="interno" data-interno><div class="wrap"><h1>Preventivo interno</h1><p class="solo-schermo">Solo per l'azienda. Incolla il messaggio del cliente, controlla i prezzi (li puoi cambiare per questo cliente) e manda il preventivo come immagine.</p><label class="solo-schermo">Messaggio del cliente<textarea data-incolla rows="3" placeholder="Incolla qui il messaggio ricevuto su WhatsApp"></textarea></label><p class="solo-schermo" data-esito role="status"></p><p class="solo-stampa" data-intesta></p>
+<div class="interno-griglia"><table><tbody>{r}</tbody></table><div class="interno-conto"><label>Cliente<input type="text" data-cliente></label><label>Indirizzo<input type="text" data-dove></label><label>Numero WhatsApp del cliente<input type="tel" data-numero placeholder="328 405 5498"></label><label>Consegna<select data-zona><option value="">Scegli la zona</option>{z}</select></label><label>Sconto %<input type="number" data-sconto min="0" max="100" value="0" inputmode="decimal"></label>
 <dl><div><dt>Prodotti</dt><dd data-sub>–</dd></div><div data-riga-sconto hidden><dt>Sconto</dt><dd data-sc></dd></div><div><dt>Spedizione</dt><dd data-sped>–</dd></div><div class="tot"><dt>Totale</dt><dd data-tot>–</dd></div></dl>
 <div class="interno-azioni"><button type="button" class="btn verde" data-immagine>Manda il preventivo come immagine</button><a class="btn vuoto" data-invia href="#" target="_blank" rel="noopener">Apri la chat del cliente</a><button type="button" class="btn" data-pdf>Stampa o salva in PDF</button><button type="button" class="svuota" data-svuota>Ricomincia</button></div></div></div></div></section>'''
     return c,pagina(c,s,'Preventivo interno | Azienda Medei','Calcolatore interno dei preventivi.',noindex=True,scuro=False,semplice=True)
 def ordine():
     c=C('ordine','it','ordine/')
-    s='''<section class="shop-testa"><div class="wrap"><h1>Ordine</h1></div></section><section class="testo-lungo"><div class="wrap" data-leggi-ordine><p>Questo indirizzo serve a leggere un ordine ricevuto su WhatsApp.</p></div></section>'''
+    s='''<section class="shop-testa"><div class="wrap"><h1>Richiesta</h1></div></section><section class="testo-lungo"><div class="wrap" data-leggi-ordine><p>Questo indirizzo serve a leggere una richiesta ricevuta su WhatsApp.</p></div></section>'''
     return c,pagina(c,s,'Ordine | Azienda Medei','Lettura di un ordine ricevuto.',noindex=True,scuro=False,semplice=True)
 def quattro():
     c=C('404','it','404.html')
@@ -150,20 +150,33 @@ for fn in (home,olio,formaggi,shop,contatti):
     for l in('it','en'): c,s=fn(l); scrivi(c.path,s); urls.append(c.path)
 for fn in (noci,legna): c,s=fn(); scrivi(c.path,s); urls.append(c.path)
 for l in('it','en'): c,s=privacy(l); scrivi(c.path,s); urls.append(c.path)
-for fn in (interno,ordine,quattro): c,s=fn(); scrivi(c.path,s)
+for fn in (ordine,quattro): c,s=fn(); scrivi(c.path,s)
+shutil.rmtree(OUT+'preventivo-interno',ignore_errors=True)
 open(OUT+'img/favicon.svg','w').write(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="#1C2416"/><path transform="translate(14 12) scale(.72)" fill="#F4D81D" fill-rule="evenodd" d="{LOGO}"/></svg>')
 from PIL import Image
 if not os.path.exists(OUT+'img/contadino.webp'):
     g=Image.open(OLD+'img/11bf4ddb-1d9d-4014-947c-0e4c5b2a269a.webp'); g.resize((620,620),Image.LANCZOS).save(OUT+'img/contadino.webp',quality=82)
 shutil.copy(OLD+'img/favicon.png',OUT+'img/favicon.png')
-shutil.copy(H+'/prezzario.js',OUT+'dati/prezzario.js')
+testa='/* AZIENDA MEDEI: prodotti e spedizioni.\n   "disponibile": false quando un prodotto e\' finito. "costo": spedizione, con il punto per i decimali.'+('' if PZ else '\n   Qui non ci sono prezzi dei prodotti: stanno solo nel preventivo interno.')+' */'
+open(OUT+'dati/prezzario.js','w',encoding='utf8').write(testa+'\nwindow.MEDEI = '+json.dumps(PUB,ensure_ascii=False,indent=2)+';\n'); shutil.copy(OUT+'dati/prezzario.js',H+'/prezzario.js')
+for f in('prodotti','spedizioni'):
+    if os.path.exists(f'{OUT}dati/prezzario-{f}.csv'): os.remove(f'{OUT}dati/prezzario-{f}.csv')
 for f in('stile.css',): shutil.copy(H+'/'+f,OUT+'css/'+f)
 for f in('sito.js','movimento.js'): shutil.copy(H+'/'+f,OUT+'js/'+f)
 for f in('.htaccess',): shutil.copy(OLD+f,OUT+f) if not os.path.exists(OUT+f) else None
 shutil.copy(H+'/LEGGIMI.txt',OUT+'LEGGIMI.txt')
-for n,k,cols in(('prodotti','prodotti',['id','nome','formato','prezzo','unita','disponibile']),('spedizioni','spedizioni',['id','zona','costo'])):
+for n,k,cols in () if not PZ else (('prodotti','prodotti',['id','nome','formato','prezzo','unita','disponibile']),('spedizioni','spedizioni',['id','zona','costo'])):
     with open(f'{OUT}dati/prezzario-{n}.csv','w',encoding='utf-8-sig',newline='') as f:
         w=csv.writer(f); w.writerow(cols); [w.writerow([f'{x[k2]:.2f}' if isinstance(x.get(k2),float) or k2=='costo' else ('si' if k2=='disponibile' else x.get(k2,'')) for k2 in cols]) for x in P[k]]
 urls.sort(key=lambda u:(u.startswith('en/'),u)); open(OUT+'sitemap.xml','w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join(f'<url><loc>{DOM}/{u}</loc></url>' for u in urls)+'</urlset>\n')
-open(OUT+'robots.txt','w').write(f'User-agent: *\nDisallow: /preventivo-interno/\nDisallow: /ordine/\n\nSitemap: {DOM}/sitemap.xml\n'); open(OUT+'.nojekyll','w').close()
+open(OUT+'robots.txt','w').write(f'User-agent: *\nDisallow: /ordine/\n\nSitemap: {DOM}/sitemap.xml\n'); open(OUT+'.nojekyll','w').close()
 print('pagine',len(urls)+2)
+
+# preventivo interno: un file solo, da tenere sul computer dell'azienda. Non va pubblicato.
+import base64
+def interno_privato():
+    c,s=interno(); sez=re.search(r'<section class="interno".*?</section>',s,re.S)[0]; css=open(H+'/stile.css',encoding='utf8').read()
+    css=re.sub(r'url\(\.\./font/([^)]+)\)',lambda m:'url(data:font/woff2;base64,'+base64.b64encode(open(OUT+'font/'+m[1],'rb').read()).decode()+')',css)
+    os.makedirs(H+'/uso-interno',exist_ok=True)
+    open(H+'/uso-interno/preventivo-medei.html','w',encoding='utf8').write('<!DOCTYPE html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Preventivo interno Azienda Medei</title><style>'+css+'\nbody{padding:0!important}.interno{padding-top:40px}</style></head><body><header class="testata" hidden>'+SVGLOGO+'</header><main>'+sez+'</main><script>\n/* LISTINO: per cambiare un prezzo per tutti modifica il numero dopo "prezzo" e salva */\nwindow.MEDEI = '+json.dumps(P,ensure_ascii=False,indent=1)+';\n</script><script>'+open(H+'/sito.js',encoding='utf8').read()+'</script></body></html>')
+if os.path.exists(H+'/prezzario-privato.js'): interno_privato()

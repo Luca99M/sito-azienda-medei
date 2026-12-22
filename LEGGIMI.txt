@@ -1,32 +1,16 @@
-SITO AZIENDA MEDEI - versione 3
-===============================
+SITO AZIENDA MEDEI
+==================
 Questa cartella contiene il sito completo, pronto da pubblicare. Sono solo file: non serve WordPress.
 
-CAMBIARE UN PREZZO, UNA SPEDIZIONE, LA DISPONIBILITA'
-  Apri dati/prezzario.js con il Blocco note, cambia il numero e salva.
-  - "prezzo" e "costo": decimali con il punto, per esempio 7.50
-  - "unita": testo accanto al prezzo, per esempio "al kg"
-  - "disponibile": false quando un prodotto e' finito, true quando torna
-  Il cambio vale in tutte le pagine, nel carrello e nel preventivo interno.
+I PREZZI NON SONO NEL SITO
+Il cliente sceglie prodotti e zona e manda la richiesta a Luca su WhatsApp (messaggio gia' scritto, poi l'immagine).
+I prezzi stanno solo in un file a parte, preventivo-medei.html, da tenere sul computer dell'azienda e da NON caricare online.
 
-  Con Google Sheet (facoltativo): importa dati/prezzario-prodotti.csv e dati/prezzario-spedizioni.csv in un foglio,
-  poi File > Condividi > Pubblica sul web > CSV, e incolla i due link in dati/prezzario.js alla voce "foglio".
-  Non cambiare la colonna "id". Nella colonna "disponibile" scrivi si oppure no.
-
-PREVENTIVO INTERNO
-  /preventivo-interno/  -  sconto, nome cliente, invio su WhatsApp, stampa o PDF.
-  Non compare su Google ma non ha password: chi conosce l'indirizzo lo apre.
+PRODOTTO FINITO, COSTO DI SPEDIZIONE
+Apri dati/prezzario.js con il Blocco note: "disponibile" false quando un prodotto e' finito, "costo" per le spedizioni.
+Se cambi una spedizione, cambiala anche in preventivo-medei.html.
 
 PUBBLICARE SU aziendamedei.com
-  Hosting attuale (Plesk/Apache): carica tutto in httpdocs al posto di WordPress, compreso .htaccess
-  (contiene i redirect 301 dai vecchi indirizzi). Poi invia sitemap.xml in Search Console.
-  Tieni il backup di WordPress per qualche mese.
-
-
-COME ARRIVA L'ORDINE
-Il cliente prepara l'ordine nel carrello e lo manda a Luca in due passaggi: apre la chat (il messaggio e' gia' scritto) e invia l'immagine.
-Il messaggio contiene anche un link: aprendolo si rivede lo stesso ordine e il sito dice se e' integro.
-WhatsApp non permette a un sito di allegare da solo un'immagine: per questo serve il secondo tocco.
-
-PESI
-In dati/prezzario.js formaggi, noci e lenticchie hanno "peso da confermare". Scrivi li' il peso vero, per esempio "al kg" (e in inglese in "unita_en").
+Hosting attuale (Plesk/Apache): carica tutto in httpdocs al posto di WordPress, compreso .htaccess
+(contiene i redirect 301 dai vecchi indirizzi). Poi invia sitemap.xml in Search Console.
+Tieni il backup di WordPress per qualche mese.

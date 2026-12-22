@@ -5,7 +5,11 @@ from urllib.parse import quote,quote_plus
 H=os.path.dirname(os.path.abspath(__file__)); OUT=H+'/out/'; OLD='/home/claude/sito-azienda-medei/'
 DOM='https://aziendamedei.com'; ANTEPRIMA='https://luca99m.github.io/sito-azienda-medei'
 IMG=json.load(open(H+'/m/img.json')); LOGO=open(H+'/m/logo.txt').read()
-P=json.loads(re.search(r'window\.MEDEI = (\{.*\});',open(H+'/prezzario.js',encoding='utf8').read(),re.S).group(1))
+P=json.loads(re.search(r'window\.MEDEI = (\{.*\});',open(H+('/prezzario-privato.js' if os.path.exists(H+'/prezzario-privato.js') else '/prezzario.js'),encoding='utf8').read(),re.S).group(1))
+PZ=P.get('mostra_prezzi',False)   # False: nessun prezzo dei prodotti nel sito pubblico, neanche nei file
+PUB=json.loads(json.dumps(P))
+if not PZ:
+    for v in PUB['prodotti']: v.pop('prezzo',None); v.pop('unita',None); v.pop('unita_en',None)
 WA=P['whatsapp']; e=lambda s:html.escape(str(s),quote=True)
 NONNO='https://nonno-andrea-azienda-medei.vercel.app/'
 REC='https://www.google.com/maps/place/?q=place_id:ChIJaVRViU2ILhMRIanPIkEX7s4'
@@ -69,12 +73,14 @@ FOTO_OLIO={'0,25 L':'p-olio-due','0,5 L':'p-olio-due','0,75 L':'p-olio-due','1 L
 NFOTO={'0,25 L':1,'0,5 L':1,'1 L':1}
 def agg(c,vid): return (f'<div class="agg" data-id="{vid}"><button type="button" class="btn" data-agg>{c.t("Aggiungi al carrello","Add to cart")}</button></div>'
     f'<noscript><a class="btn" href="{wa(c.t("Ciao, vorrei ordinare","Hello, I would like to order"))}">WhatsApp</a></noscript>')
-def prezzo(c,v): return f'<p class="prezzo"><span data-prezzo="{v["id"]}">{money(c,v["prezzo"])}</span><small data-unita="{v["id"]}">{e(v["unita"] if c.l=="it" else v.get("unita_en",""))}</small></p>'
+def prezzo(c,v): return '' if not PZ else f'<p class="prezzo"><span data-prezzo="{v["id"]}">{money(c,v["prezzo"])}</span><small data-unita="{v["id"]}">{e(v["unita"] if c.l=="it" else v.get("unita_en",""))}</small></p>'
+def iprezzo(c,v): return f'<i data-prezzo="{v["id"]}">{money(c,v["prezzo"])}</i>' if PZ else ''
+def gprezzo(c,v): return f'<div><p class="prezzo grande"><span data-prezzo-scelto>{money(c,v["prezzo"])}</span></p><p class="al-litro" data-litro></p></div>' if PZ else ''
 def formati(c):
     vs=voci('olio'); r=''
     for i,v in enumerate(vs):
         r+=(f'<label class="taglia"><input type="radio" name="olio-{c.k}" value="{v["id"]}" data-foto="{FOTO_OLIO[v["formato"]]}"{" data-altra" if v["formato"] in NFOTO else ""}{" checked" if v["formato"]=="0,75 L" else ""}>'
-            f'<span><b>{fmt(c,v["formato"])}</b><i data-prezzo="{v["id"]}">{money(c,v["prezzo"])}</i></span></label>')
+            f'<span><b>{fmt(c,v["formato"])}</b>{iprezzo(c,v)}</span></label>')
     return f'<fieldset class="taglie"><legend>{c.t("Scegli il formato","Choose the size")}</legend><div>{r}</div></fieldset>'
 def scheda(c,g,vid=None,ld=True,breve=False):
     p=PR[g]; v=[x for x in voci(g) if x['id']==vid][0] if vid else voci(g)[0]
@@ -96,7 +102,7 @@ def banco_olio(c,titolo,h='h2'):
     c.prod.append('olio'); p=PR['olio']; i=0 if c.l=='it' else 1; v=[x for x in voci('olio') if x['formato']=='0,75 L'][0]
     fs=list(dict.fromkeys(FOTO_OLIO.values())); r=''.join(pic(c,f,p['n'][i] if j==0 else '','(max-width:820px) 100vw, 46vw','on' if j==0 else '',extra=f' data-nome="{f}"') for j,f in enumerate(fs))
     return (f'<div class="banco" data-olio><div class="banco-foto">{r}<p data-didascalia hidden>{c.t("Nella foto: bottiglia da 0,75 L","Pictured: the 0.75 L bottle")}</p></div><div class="banco-testo" id="compra"><{h}>{titolo}</{h}><p>{e(p["d"][i])}</p>{formati(c)}'
-      f'<div class="banco-fine"><div><p class="prezzo grande"><span data-prezzo-scelto>{money(c,v["prezzo"])}</span></p><p class="al-litro" data-litro></p></div>{agg(c,v["id"])}</div>{sped(c)}{citazione(c,"olio") if c.k=="olio" else ""}</div></div>')
+      f'<div class="banco-fine">{gprezzo(c,v)}{agg(c,v["id"])}</div>{sped(c)}{citazione(c,"olio") if c.k=="olio" else ""}</div></div>')
 
 KIT=[(('La merenda umbra','An Umbrian snack'),('Per una tavolata con pane e formaggio.','For a table of bread and cheese.'),['olio-05l','formaggio-stagionato','miele-05']),
      (('Un pensiero da regalare','A gift from Umbria'),('Tre cose nostre da mettere in una scatola.','Three things of ours to put in a box.'),['olio-075l','miele-05','noci']),
@@ -107,15 +113,15 @@ def nomev(c,i):
 def kit(c):
     t=c.t; r=''
     for n,d,ids in KIT:
-        s=sum(x['prezzo'] for x in P['prodotti'] if x['id'] in ids); k=','.join(ids)
+        k=','.join(ids); s=f'<p class="prezzo"><span data-somma="{k}">{money(c,sum(x["prezzo"] for x in P["prodotti"] if x["id"] in ids))}</span></p>' if PZ else ''
         r+=(f'<article class="kit"><div class="kit-foto">{"".join(pic(c,MINI[i],"","(max-width:820px) 30vw, 160px") for i in ids)}</div><h3>{t(*n)}</h3><p>{t(*d)}</p><ul>{"".join(f"<li>{e(nomev(c,i))}</li>" for i in ids)}</ul>'
-            f'<div class="kit-fine"><p class="prezzo"><span data-somma="{k}">{money(c,s)}</span></p><button type="button" class="btn" data-kit="{k}">{t("Aggiungi","Add")}</button></div></article>')
+            f'<div class="kit-fine">{s}<button type="button" class="btn" data-kit="{k}">{t("Aggiungi","Add")}</button></div></article>')
     return f'''<section class="insieme" id="insieme"><div class="wrap"><h2>{t("Una spedizione sola","One shipment for all")}</h2><p class="sotto">{t("La spedizione si paga una volta per ordine, non per prodotto. Conviene riempire la scatola.","Shipping is charged once per order, not per product. It pays to fill the box.")}</p><div class="kits">{r}</div></div></section>'''
 def altri(c,gs,tit=None):
     t=c.t; return f'<section class="altri"><div class="wrap"><h2>{tit or t("Nella stessa spedizione","In the same shipment")}</h2><div class="striscia">{"".join(scheda(c,g,"olio-075l" if g=="olio" else None,ld=False,breve=True) for g in gs)}</div></div></section>'
 def passi(c):
-    t=c.t; q=[(t("Riempi il carrello","Fill the cart"),t("Scegli prodotti e zona di consegna: vedi subito il totale.","Choose products and delivery area: you see the total right away.")),(t("Mandalo a Luca","Send it to Luca"),t("L'ordine gli arriva su WhatsApp come immagine, con prodotti e prezzi.","Your order reaches him on WhatsApp as a picture, with products and prices.")),(t("Paga dopo","Pay later"),t("Luca ti conferma peso, giorno di consegna e modo di pagamento. Prima non paghi niente.","Luca confirms weight, delivery day and how to pay. You pay nothing before that."))]
-    return f'<section class="passi"><div class="wrap"><h2>{t("Come si ordina","How to order")}</h2><ol>{"".join(f"<li><h3>{a}</h3><p>{d}</p></li>" for a,d in q)}</ol></div></section>'
+    t=c.t; q=[(t("Riempi il carrello","Fill the cart"),t("Scegli prodotti, quantità e zona di consegna.","Choose products, quantities and delivery area.")),(t("Mandalo a Luca","Send it to Luca"),t("Gli arriva su WhatsApp come immagine, con tutto quello che hai scelto.","It reaches him on WhatsApp as a picture, with everything you chose.")),(t("Ricevi il preventivo","Get your quote"),t("Luca ti risponde con prezzo, giorno di consegna e modo di pagamento. Decidi tu dopo averlo letto.","Luca replies with the price, delivery day and how to pay. You decide once you have read it."))]
+    return f'<section class="passi"><div class="wrap"><h2>{t("Come funziona","How it works")}</h2><ol>{"".join(f"<li><h3>{a}</h3><p>{d}</p></li>" for a,d in q)}</ol></div></section>'
 
 # ------------------------------------------------------------------ pezzi comuni
 def testata(c):
@@ -143,6 +149,8 @@ def piede(c):
       f'<ul>{"".join(f"<li><a href={chr(34)}tel:{x}{chr(34)}>{n} {f}</a></li>" for n,f,x in PERS)}<li><a href="mailto:azienda.medei@gmail.com">azienda.medei@gmail.com</a></li><li><a href="{c.rel}{t("privacy/","en/privacy/")}">Privacy</a></li></ul></div></footer>')
 def carrello(c):
     t=c.t; z=''.join(f'<option value="{x["id"]}">{e(x["zona"] if c.l=="it" else x["zona_en"])}</option>' for x in P['spedizioni'])
+    riga_sub=f'<div><dt>{t("Prodotti","Products")}</dt><dd data-sub></dd></div>' if PZ else ''
+    riga_tot='<div class="tot"><dt data-tot-nome></dt><dd data-tot></dd></div>' if PZ else f'<div><dt>{t("Prezzo dei prodotti","Product price")}</dt><dd>{t("te lo scrive Luca","Luca will tell you")}</dd></div>'
     return f'''<dialog class="carrello" id="carrello" aria-labelledby="car-t"><form method="dialog" class="car-testa"><h2 id="car-t">{t("Il tuo carrello","Your cart")}</h2><button class="chiudi" aria-label="{t("Chiudi","Close")}">✕</button></form>
 <div class="car-corpo"><div class="car-vuoto" data-vuoto><p>{t("Il carrello è vuoto.","Your cart is empty.")}</p><a class="btn" href="{c.u("shop")}" data-chiudi>{t("Scegli dallo shop","Choose from the shop")}</a></div>
 <ul class="car-voci" data-voci></ul><button type="button" class="svuota" data-svuota data-pieno>{t("Svuota il carrello","Empty the cart")}</button><div class="car-consigli" data-consigli hidden><h3>{t("La spedizione resta uguale se aggiungi","Shipping stays the same if you add")}</h3><ul></ul></div>
@@ -150,10 +158,10 @@ def carrello(c):
 <label>{t("Nome e cognome","Full name")}<input type="text" data-nome autocomplete="name"><span class="errore" data-err="nome" hidden>{t("Scrivi il tuo nome.","Write your name.")}</span></label>
 <label data-solo-consegna>{t("Indirizzo di consegna","Delivery address")}<input type="text" data-indirizzo autocomplete="street-address" placeholder="{t("Via, numero, CAP, città","Street, number, postcode, town")}"><span class="errore" data-err="indirizzo" hidden>{t("Scrivi via, CAP e città.","Write street, postcode and town.")}</span></label>
 <label>{t("Note","Notes")} <small>{t("facoltative","optional")}</small><textarea rows="2" data-note></textarea></label></div></div>
-<div class="car-fine" data-pieno><dl><div><dt>{t("Prodotti","Products")}</dt><dd data-sub></dd></div><div><dt>{t("Spedizione","Shipping")}</dt><dd data-sped></dd></div><div class="tot"><dt data-tot-nome>{t("Totale","Total")}</dt><dd data-tot></dd></div></dl>
-<button type="button" class="btn verde" data-prepara>{t("Prepara l'ordine","Prepare the order")}</button><p class="car-nota" data-nota>{t("Non paghi adesso. Ti rispondiamo su WhatsApp con peso, giorno di consegna e modo di pagamento.","You don't pay now. We reply on WhatsApp with weight, delivery day and how to pay.")}</p>
+<div class="car-fine" data-pieno><dl>{riga_sub}<div><dt>{t("Spedizione","Shipping")}</dt><dd data-sped></dd></div>{riga_tot}</dl>
+<button type="button" class="btn verde" data-prepara>{t("Prepara la richiesta","Prepare the request")}</button><p class="car-nota" data-nota>{t("Non paghi adesso e non sei impegnato. Luca ti manda il preventivo su WhatsApp.","You don't pay now and you are not committed. Luca sends you a quote on WhatsApp.")}</p>
 </div>
-<div class="car-ordine" data-ordine hidden><p class="car-ordine-t" tabindex="-1">{t("Ecco il tuo ordine. Mandalo a Luca in due passaggi.","Here is your order. Send it to Luca in two steps.")}</p><button type="button" class="anteprima" data-ingrandisci aria-expanded="false"><img data-img alt=""><span>{t("Tocca per ingrandire","Tap to enlarge")}</span></button><ol><li data-passo1><b>{t("Apri la chat con Luca","Open the chat with Luca")}</b><p>{t("Il messaggio è già scritto: premi invio.","The message is already written: press send.")}</p><a class="btn verde" data-chat href="#" target="_blank" rel="noopener">{WASVG}{t("Apri la chat","Open the chat")}</a></li><li data-passo2><b>{t("Manda l'immagine","Send the picture")}</b><p data-aiuto></p><button type="button" class="btn" data-manda></button></li></ol><div class="car-fatto" data-fatto tabindex="-1" hidden><h3>{t("Fatto?","Done?")}</h3><p>{t("Se l'immagine è nella chat, l'ordine è arrivato. Luca ti risponde su WhatsApp con la conferma.","If the picture is in the chat, your order has arrived. Luca will confirm on WhatsApp.")}</p><button type="button" class="btn" data-concluso>{t("Sì, svuota il carrello","Yes, empty the cart")}</button></div><button type="button" class="svuota" data-modifica>{t("Torna al carrello","Back to the cart")}</button></div>
+<div class="car-ordine" data-ordine hidden><p class="car-ordine-t" tabindex="-1">{t("Ecco la tua richiesta. Mandala a Luca in due passaggi.","Here is your request. Send it to Luca in two steps.")}</p><button type="button" class="anteprima" data-ingrandisci aria-expanded="false"><img data-img alt=""><span>{t("Tocca per ingrandire","Tap to enlarge")}</span></button><ol><li data-passo1><b>{t("Apri la chat con Luca","Open the chat with Luca")}</b><p>{t("Il messaggio è già scritto: premi invio.","The message is already written: press send.")}</p><a class="btn verde" data-chat href="#" target="_blank" rel="noopener">{WASVG}{t("Apri la chat","Open the chat")}</a></li><li data-passo2><b>{t("Manda l'immagine","Send the picture")}</b><p data-aiuto></p><button type="button" class="btn" data-manda></button></li></ol><div class="car-fatto" data-fatto tabindex="-1" hidden><h3>{t("Fatto?","Done?")}</h3><p>{t("Se l'immagine è nella chat, la richiesta è arrivata. Luca ti risponde su WhatsApp con il preventivo.","If the picture is in the chat, your request has arrived. Luca will send the quote on WhatsApp.")}</p><button type="button" class="btn" data-concluso>{t("Sì, svuota il carrello","Yes, empty the cart")}</button></div><button type="button" class="svuota" data-modifica>{t("Torna al carrello","Back to the cart")}</button></div>
 <div class="car-annulla" data-annulla hidden role="status"><span>{t("Carrello svuotato","Cart emptied")}</span><button type="button" data-ripristina>{t("Annulla","Undo")}</button></div></dialog>'''
 def bassa(c):
     t=c.t; return (f'<nav class="bassa" aria-label="{t("Azioni rapide","Quick actions")}"><a href="{c.u("shop")}">{t("Prodotti","Products")}</a><button type="button" data-carrello>{t("Carrello","Cart")} <b data-tot-bassa></b></button>'
@@ -168,7 +176,7 @@ def ld(c,og):
         o.append({"@context":"https://schema.org","@type":"LocalBusiness","name":"Azienda Medei","description":"Allevamento ovino, caseificio, uliveti, frantoio e noceti","url":DOM+'/',"image":og,"email":"azienda.medei@gmail.com","telephone":"+"+WA,"vatID":"IT"+PIVA,
           "address":{"@type":"PostalAddress","streetAddress":"Loc. le Case N.5","postalCode":"06039","addressLocality":"Coste di Trevi","addressRegion":"PG","addressCountry":"IT"}})
     for g in dict.fromkeys(c.prod):
-        if c.k=='home': break
+        if c.k=='home' or not PZ: break
         pz=[v['prezzo'] for v in voci(g)]; i=0 if c.l=='it' else 1
         of={"@type":"Offer","price":f'{pz[0]:.2f}',"priceCurrency":"EUR","availability":"https://schema.org/InStock","url":f'{DOM}/{c.path}'} if len(pz)==1 else {"@type":"AggregateOffer","lowPrice":f'{min(pz):.2f}',"highPrice":f'{max(pz):.2f}',"offerCount":len(pz),"priceCurrency":"EUR"}
         o.append({"@context":"https://schema.org","@type":"Product","name":PR[g]['n'][i],"description":PR[g]['d'][i],"image":f'{DOM}/img/{PR[g]["im"]}-900.webp',"brand":{"@type":"Brand","name":"Azienda Medei"},"offers":of})
