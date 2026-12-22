@@ -1,7 +1,8 @@
 /* PREZZARIO AZIENDA MEDEI
    Per cambiare un prezzo modifica il numero dopo "prezzo" (o "costo" per le spedizioni) e salva.
    Usa il punto per i decimali: 7.50
-   "unita": testo accanto al prezzo, per esempio "al kg" (lascialo vuoto se il prezzo e' a pezzo).
+   "unita": testo accanto al prezzo, per esempio "al kg" oppure "forma da 1,2 kg". Compare nello shop, nel carrello e nel messaggio.
+   "unita_en": lo stesso testo in inglese.
    "disponibile": metti false quando un prodotto e' finito: sul sito non si potra' aggiungere al carrello.
    In alternativa incolla in "foglio" i link CSV di un Google Sheet (vedi LEGGIMI.txt). */
 window.MEDEI = {
@@ -18,7 +19,8 @@ window.MEDEI = {
       "nome_en": "Fresh sheep's milk cheese",
       "formato": "",
       "prezzo": 25.0,
-      "unita": "",
+      "unita": "peso da confermare",
+      "unita_en": "weight to be confirmed",
       "disponibile": true
     },
     {
@@ -28,7 +30,8 @@ window.MEDEI = {
       "nome_en": "Aged sheep's milk cheese",
       "formato": "",
       "prezzo": 27.0,
-      "unita": "",
+      "unita": "peso da confermare",
+      "unita_en": "weight to be confirmed",
       "disponibile": true
     },
     {
@@ -104,7 +107,7 @@ window.MEDEI = {
     {
       "id": "miele-05",
       "gruppo": "miele-05",
-      "nome": "Miele 0.5kg",
+      "nome": "Miele 0,5 kg",
       "nome_en": "Honey 0.5 kg",
       "formato": "",
       "prezzo": 10.0,
@@ -124,11 +127,12 @@ window.MEDEI = {
     {
       "id": "noci",
       "gruppo": "noci",
-      "nome": "Noci Umbre in Guscio",
+      "nome": "Noci umbre in guscio",
       "nome_en": "Umbrian walnuts in shell",
       "formato": "",
       "prezzo": 7.0,
-      "unita": "",
+      "unita": "peso da confermare",
+      "unita_en": "weight to be confirmed",
       "disponibile": true
     },
     {
@@ -138,7 +142,8 @@ window.MEDEI = {
       "nome_en": "Lentils",
       "formato": "",
       "prezzo": 7.0,
-      "unita": "",
+      "unita": "peso da confermare",
+      "unita_en": "weight to be confirmed",
       "disponibile": true
     }
   ],

@@ -10,6 +10,7 @@ WA=P['whatsapp']; e=lambda s:html.escape(str(s),quote=True)
 NONNO='https://nonno-andrea-azienda-medei.vercel.app/'
 REC='https://www.google.com/maps/place/?q=place_id:ChIJaVRViU2ILhMRIanPIkEX7s4'
 MAPPA='Località Coste S. Paolo, 16A, 06039 Coste PG'
+PIVA='02621250543'
 PERS=[('Marco','328 405 5498','+393284055498'),('Massimo','347 411 0391','+393474110391'),('Marzio','339 683 0953','+393396830953')]
 PAG={ # chiave: (percorso it, percorso en)
  'home':('','en/azienda-medei/'),'olio':('olio-trevi-umbria/','en/olive-oil-en/'),'formaggi':('pecorino-italiano/','en/cheese-pecorino/'),
@@ -27,8 +28,17 @@ def pic(c,n,alt='',sizes='100vw',cls='',lazy=True,extra=''):
     i=IMG[n]; r=c.rel+'img/'; ss=', '.join(f'{r}{n}-{w}.webp {w}w' for w in i['ws'])
     return (f'<img src="{r}{n}-{i["ws"][min(1,len(i["ws"])-1)]}.webp" srcset="{ss}" sizes="{sizes}" width="{i["w"]}" height="{i["h"]}" alt="{e(alt)}" style="background-color:{i["c"]}"'
       +(f' class="{cls}"' if cls else '')+(' loading="lazy" decoding="async"' if lazy else ' fetchpriority="high"')+extra+'>')
+TEL=json.load(open(H+'/m/tel.json'))
+def art(c,n,alt='',pos='50% 50%'):   # foto a tutto schermo: sul telefono un ritaglio verticale, nitido e leggero
+    k=TEL[n]; im=pic(c,n,alt,'100vw').replace('style="',f'style="object-position:{pos};')
+    return f'<picture><source media="(max-width:820px)" srcset="{c.rel}img/{n}-tel.webp" width="{k[0]}" height="{k[1]}">{im}</picture>'
 WASVG='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.600 15.100L2 22l5-1.300A10 10 0 1 0 12 2Zm0 1.800a8.200 8.200 0 1 1-4.200 15.200l-.300-.200-3 .800.800-2.900-.200-.300A8.200 8.200 0 0 1 12 3.800Zm-3.100 4c-.200 0-.500.100-.700.400-.300.300-1 1-1 2.300s1 2.600 1.100 2.800c.100.200 1.900 3 4.700 4.100 2.300.900 2.800.700 3.300.700.500-.100 1.600-.700 1.800-1.300.200-.600.200-1.200.200-1.300l-.500-.300-1.900-.900c-.300-.100-.400-.100-.600.100l-.900 1.100c-.100.200-.300.200-.600.100-.300-.200-1.100-.400-2.100-1.300-.800-.700-1.300-1.600-1.500-1.900-.100-.300 0-.400.100-.500l.400-.500.300-.500v-.400l-.900-2.100c-.200-.500-.400-.500-.600-.500Z"/></svg>'
 SVGLOGO=f'<svg class="marchio" viewBox="18 2 65 95" aria-hidden="true"><path fill-rule="evenodd" d="{LOGO}"/></svg>'
+PLAY='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.500v15l13-7.500Z"/></svg>'
+PERSO=json.load(open(H+'/m/personaggi.json'))
+CHI={'home':['trattore'],'olio':['oliva'],'formaggi':['agnello','pecora'],'noci':['noce','scoiattolo'],'legna':['fiamma'],'shop':['ape']}
+def compagno(c):
+    k=CHI.get(c.k); return f'<div class="compagno" data-chi="{c.k}" aria-hidden="true"><canvas></canvas><i class="scia"></i>'+''.join(f'<span class="p-{x}">{PERSO[x]}</span>' for x in k)+'</div>' if k else ''
 GOCCIA='<svg viewBox="0 0 20 28" aria-hidden="true"><path d="M10 0C10 0 1 12 1 18.500a9 9 0 0 0 18 0C19 12 10 0 10 0Z"/></svg>'
 def wa(m): return f'https://wa.me/{WA}?text={quote(m)}'
 def money(c,v): return f'{v:.2f}'.replace('.',',')+' €' if c.l=='it' else f'€{v:.2f}'
@@ -53,29 +63,52 @@ PR={
  'noci':dict(im='p-noci',n=('Noci umbre in guscio','Umbrian walnuts in shell'),pag='noci',
    d=("Coltivate in Umbria senza trattamenti chimici. Guscio sottile e gheriglio chiaro dal sapore intenso, da mangiare così o in dolci e piatti salati.","Grown in Umbria without chemical treatments. Thin shell and light kernel with an intense flavour.")),
  'lenticchie':dict(im='p-lenticchie',n=('Lenticchie di montagna','Mountain lentils'),pag='shop',
-   d=("Piccole, saporite e autentiche, nascono sulle colline di Coste di Trevi. Sapore intenso, deciso ma equilibrato.","Small and full of flavour, grown on the hills of Coste di Trevi.")),
+   d=("Piccole e saporite, nascono sulle colline di Coste di Trevi. Non serve l'ammollo: vanno bene per zuppe, contorni e piatti tradizionali.","Small and full of flavour, grown on the hills of Coste di Trevi. No soaking needed: good for soups, sides and traditional dishes.")),
 }
 FOTO_OLIO={'0,25 L':'p-olio-due','0,5 L':'p-olio-due','0,75 L':'p-olio-due','1 L':'p-olio-due','2 L':'p-olio-lattina','3 L':'p-olio-lattina','5 L':'p-olio-bag'}
+NFOTO={'0,25 L':1,'0,5 L':1,'1 L':1}
 def agg(c,vid): return (f'<div class="agg" data-id="{vid}"><button type="button" class="btn" data-agg>{c.t("Aggiungi al carrello","Add to cart")}</button></div>'
     f'<noscript><a class="btn" href="{wa(c.t("Ciao, vorrei ordinare","Hello, I would like to order"))}">WhatsApp</a></noscript>')
-def prezzo(c,v): return f'<p class="prezzo"><span data-prezzo="{v["id"]}">{money(c,v["prezzo"])}</span><small data-unita="{v["id"]}"></small></p>'
+def prezzo(c,v): return f'<p class="prezzo"><span data-prezzo="{v["id"]}">{money(c,v["prezzo"])}</span><small data-unita="{v["id"]}">{e(v["unita"] if c.l=="it" else v.get("unita_en",""))}</small></p>'
 def formati(c):
     vs=voci('olio'); r=''
     for i,v in enumerate(vs):
-        r+=(f'<label class="taglia"><input type="radio" name="olio-{c.k}" value="{v["id"]}" data-foto="{FOTO_OLIO[v["formato"]]}"{" checked" if v["formato"]=="0,75 L" else ""}>'
+        r+=(f'<label class="taglia"><input type="radio" name="olio-{c.k}" value="{v["id"]}" data-foto="{FOTO_OLIO[v["formato"]]}"{" data-altra" if v["formato"] in NFOTO else ""}{" checked" if v["formato"]=="0,75 L" else ""}>'
             f'<span><b>{fmt(c,v["formato"])}</b><i data-prezzo="{v["id"]}">{money(c,v["prezzo"])}</i></span></label>')
     return f'<fieldset class="taglie"><legend>{c.t("Scegli il formato","Choose the size")}</legend><div>{r}</div></fieldset>'
-def scheda(c,g):
-    p=PR[g]; c.prod.append(g); v=voci(g)[0]; i=0 if c.l=='it' else 1; n=p['n'][i]
+def scheda(c,g,vid=None,ld=True,breve=False):
+    p=PR[g]; v=[x for x in voci(g) if x['id']==vid][0] if vid else voci(g)[0]
+    if ld: c.prod.append(g)
+    i=0 if c.l=='it' else 1; n=p['n'][i]; im=p['im']
+    if vid: n=c.t('Olio 100% Moraiolo ','100% Moraiolo oil ')+fmt(c,v['formato']); im='p-olio-due'
     link=c.u(p['pag']) if p['pag'] not in(c.k,'shop') else None
-    foto=pic(c,p['im'],n,'(max-width:820px) 46vw, 300px')
+    foto=pic(c,im,n,'(max-width:820px) 46vw, 300px')
     if link: foto=f'<a href="{link}" tabindex="-1" aria-hidden="true">{foto}</a>'
-    return (f'<article class="scheda" data-g="{g}"><div class="scheda-foto">{foto}</div><h3>{e(n)}</h3><p class="desc">{e(p["d"][i])}</p>{prezzo(c,v)}{agg(c,v["id"])}</article>')
+    return (f'<article class="scheda" data-g="{g}"><div class="scheda-foto">{foto}</div><h3>{e(n)}</h3>{"" if breve else f"<p class=desc>{e(p[chr(100)][i])}</p>"}{prezzo(c,v)}{agg(c,v["id"])}</article>')
 def banco_olio(c,titolo,h='h2'):
     c.prod.append('olio'); p=PR['olio']; i=0 if c.l=='it' else 1; v=[x for x in voci('olio') if x['formato']=='0,75 L'][0]
     fs=list(dict.fromkeys(FOTO_OLIO.values())); r=''.join(pic(c,f,p['n'][i] if j==0 else '','(max-width:820px) 100vw, 46vw','on' if j==0 else '',extra=f' data-nome="{f}"') for j,f in enumerate(fs))
-    return (f'<div class="banco" data-olio><div class="banco-foto">{r}</div><div class="banco-testo"><{h}>{titolo}</{h}><p>{e(p["d"][i])}</p>{formati(c)}'
+    return (f'<div class="banco" data-olio><div class="banco-foto">{r}<p data-didascalia hidden>{c.t("Nella foto: bottiglia da 0,75 L","Pictured: the 0.75 L bottle")}</p></div><div class="banco-testo"><{h}>{titolo}</{h}><p>{e(p["d"][i])}</p>{formati(c)}'
       f'<div class="banco-fine"><div><p class="prezzo grande"><span data-prezzo-scelto>{money(c,v["prezzo"])}</span></p><p class="al-litro" data-litro></p></div>{agg(c,v["id"])}</div></div></div>')
+
+KIT=[(('La merenda umbra','An Umbrian snack'),('Per una tavolata con pane e formaggio.','For a table of bread and cheese.'),['olio-05l','formaggio-stagionato','miele-05']),
+     (('Un pensiero da regalare','A gift from Umbria'),('Tre cose nostre da mettere in una scatola.','Three things of ours to put in a box.'),['olio-075l','miele-05','noci']),
+     (('La dispensa','The pantry'),("L'olio per tutti i giorni e quello che dura.",'Oil for every day, and things that keep.'),['olio-5l','lenticchie','noci'])]
+MINI={'olio-05l':'p-olio-bottiglia','olio-075l':'p-olio-bottiglia','olio-5l':'p-olio-bag','formaggio-stagionato':'p-stagionato','miele-05':'p-miele-05','noci':'p-noci','lenticchie':'p-lenticchie'}
+def nomev(c,i):
+    v=[x for x in P['prodotti'] if x['id']==i][0]; return ((v['nome'] if c.l=='it' else v['nome_en'])+(' '+fmt(c,v['formato']) if v['formato'] else '')).replace(' - 100% Moraiolo','')
+def kit(c):
+    t=c.t; r=''
+    for n,d,ids in KIT:
+        s=sum(x['prezzo'] for x in P['prodotti'] if x['id'] in ids); k=','.join(ids)
+        r+=(f'<article class="kit"><div class="kit-foto">{"".join(pic(c,MINI[i],"","(max-width:820px) 30vw, 160px") for i in ids)}</div><h3>{t(*n)}</h3><p>{t(*d)}</p><ul>{"".join(f"<li>{e(nomev(c,i))}</li>" for i in ids)}</ul>'
+            f'<div class="kit-fine"><p class="prezzo"><span data-somma="{k}">{money(c,s)}</span></p><button type="button" class="btn" data-kit="{k}">{t("Aggiungi","Add")}</button></div></article>')
+    return f'''<section class="insieme" id="insieme"><div class="wrap"><h2>{t("Una spedizione sola","One shipment for all")}</h2><p class="sotto">{t("La spedizione si paga una volta per ordine, non per prodotto. Conviene riempire la scatola.","Shipping is charged once per order, not per product. It pays to fill the box.")}</p><div class="kits">{r}</div></div></section>'''
+def altri(c,gs,tit=None):
+    t=c.t; return f'<section class="altri"><div class="wrap"><h2>{tit or t("Nella stessa spedizione","In the same shipment")}</h2><div class="striscia">{"".join(scheda(c,g,"olio-075l" if g=="olio" else None,ld=False,breve=True) for g in gs)}</div></div></section>'
+def passi(c):
+    t=c.t; q=[(t("Riempi il carrello","Fill the cart"),t("Scegli prodotti e zona di consegna: vedi subito il totale.","Choose products and delivery area: you see the total right away.")),(t("Mandalo a Luca","Send it to Luca"),t("L'ordine gli arriva su WhatsApp come immagine, con prodotti e prezzi.","Your order reaches him on WhatsApp as a picture, with products and prices.")),(t("Paga dopo","Pay later"),t("Luca ti conferma peso, giorno di consegna e modo di pagamento. Prima non paghi niente.","Luca confirms weight, delivery day and how to pay. You pay nothing before that."))]
+    return f'<section class="passi"><div class="wrap"><h2>{t("Come si ordina","How to order")}</h2><ol>{"".join(f"<li><h3>{a}</h3><p>{d}</p></li>" for a,d in q)}</ol></div></section>'
 
 # ------------------------------------------------------------------ pezzi comuni
 def testata(c):
@@ -93,29 +126,31 @@ def chiusura(c,tit=None,sub=None,msg=None,tel=False):
     t=c.t; tit=tit or t('Scrivici, ti rispondiamo noi','Write to us, a Medei will answer')
     sub=sub or t("Dici cosa ti serve, ti confermiamo disponibilità, spedizione e pagamento. Senza moduli e senza registrazioni.","Tell us what you need and we confirm availability, shipping and payment. No forms, no accounts.")
     msg=msg or t('Ciao Luca, ti contatto per avere informazioni sulla azienda Medei.','Hello Luca, I would like some information about Azienda Medei.')
-    return (f'<section class="chiusura" data-filo="fine"><div class="wrap"><span class="pozza" data-filo-fine>{GOCCIA}</span><h2>{tit}</h2><p>{sub}</p>'
+    return (f'<section class="chiusura"><div class="wrap"><h2>{tit}</h2><p>{sub}</p>'
       f'<p class="azioni"><a class="btn verde" href="{wa(msg)}">{WASVG}{t("Scrivici su WhatsApp","Message us on WhatsApp")}</a>'
       +(f'<a class="btn" href="tel:{PERS[0][2]}">Chiama Marco</a>' if tel else f'<a class="btn vuoto" href="{c.u("shop")}">{t("Vai allo shop","Go to the shop")}</a>' if c.k!='shop' else '')+'</p></div></section>')
 def piede(c):
     t=c.t; voc=[('olio',t('Olio','Olive oil')),('formaggi',t('Formaggi','Cheese'))]+([('noci','Noci'),('legna','Legna')] if c.l=='it' else [])+[('shop','Shop'),('contatti',t('Contatti','Contact'))]
-    return (f'<footer class="piede"><div class="wrap"><div class="piede-logo">{SVGLOGO}<p>Azienda Medei<br>Loc. le Case N.5<br>06039 Coste di Trevi (PG)</p></div>'
+    return (f'<footer class="piede"><div class="wrap"><div class="piede-logo">{SVGLOGO}<p>Azienda Medei<br>Loc. le Case N.5<br>06039 Coste di Trevi (PG)<br>{t("P.IVA","VAT no. IT")} {PIVA}</p></div>'
       f'<ul>{"".join(f"<li><a href={chr(34)}{c.u(k)}{chr(34)}>{n}</a></li>" for k,n in voc)}</ul>'
-      f'<ul>{"".join(f"<li><a href={chr(34)}tel:{x}{chr(34)}>{n} {f}</a></li>" for n,f,x in PERS)}<li><a href="mailto:azienda.medei@gmail.com">azienda.medei@gmail.com</a></li></ul></div></footer>')
+      f'<ul>{"".join(f"<li><a href={chr(34)}tel:{x}{chr(34)}>{n} {f}</a></li>" for n,f,x in PERS)}<li><a href="mailto:azienda.medei@gmail.com">azienda.medei@gmail.com</a></li><li><a href="{c.rel}{t("privacy/","en/privacy/")}">Privacy</a></li></ul></div></footer>')
 def carrello(c):
     t=c.t; z=''.join(f'<option value="{x["id"]}">{e(x["zona"] if c.l=="it" else x["zona_en"])}</option>' for x in P['spedizioni'])
     return f'''<dialog class="carrello" id="carrello" aria-labelledby="car-t"><form method="dialog" class="car-testa"><h2 id="car-t">{t("Il tuo carrello","Your cart")}</h2><button class="chiudi" aria-label="{t("Chiudi","Close")}">✕</button></form>
-<div class="car-corpo"><div class="car-vuoto" data-vuoto><p>{t("Non hai ancora aggiunto niente.","Nothing here yet.")}</p><a class="btn" href="{c.u("shop")}" data-chiudi>{t("Scegli dallo shop","Choose from the shop")}</a></div>
-<ul class="car-voci" data-voci></ul>
-<div class="car-dati" data-pieno><label>{t("Dove consegniamo?","Where do we deliver?")}<select data-zona><option value="">{t("Scegli la zona","Choose the area")}</option>{z}</select></label>
-<label>{t("Nome","Name")} <small>{t("facoltativo","optional")}</small><input type="text" data-nome autocomplete="name"></label>
-<label data-solo-consegna>{t("Indirizzo di consegna","Delivery address")} <small>{t("facoltativo","optional")}</small><input type="text" data-indirizzo autocomplete="street-address"></label>
+<div class="car-corpo"><div class="car-vuoto" data-vuoto><p>{t("Il carrello è vuoto.","Your cart is empty.")}</p><a class="btn" href="{c.u("shop")}" data-chiudi>{t("Scegli dallo shop","Choose from the shop")}</a></div>
+<ul class="car-voci" data-voci></ul><button type="button" class="svuota" data-svuota data-pieno>{t("Svuota il carrello","Empty the cart")}</button><div class="car-consigli" data-consigli hidden><h3>{t("La spedizione resta uguale se aggiungi","Shipping stays the same if you add")}</h3><ul></ul></div>
+<div class="car-dati" data-pieno><label>{t("Dove consegniamo?","Where do we deliver?")}<select data-zona><option value="">{t("Scegli la zona","Choose the area")}</option>{z}</select><span class="errore" data-err="zona" hidden>{t("Scegli dove consegniamo, così calcoliamo la spedizione.","Choose where we deliver, so we can add shipping.")}</span></label>
+<label>{t("Nome e cognome","Full name")}<input type="text" data-nome autocomplete="name"><span class="errore" data-err="nome" hidden>{t("Scrivi il tuo nome.","Write your name.")}</span></label>
+<label data-solo-consegna>{t("Indirizzo di consegna","Delivery address")}<input type="text" data-indirizzo autocomplete="street-address" placeholder="{t("Via, numero, CAP, città","Street, number, postcode, town")}"><span class="errore" data-err="indirizzo" hidden>{t("Scrivi via, CAP e città.","Write street, postcode and town.")}</span></label>
 <label>{t("Note","Notes")} <small>{t("facoltative","optional")}</small><textarea rows="2" data-note></textarea></label></div></div>
-<div class="car-fine" data-pieno><dl><div><dt>{t("Prodotti","Products")}</dt><dd data-sub></dd></div><div><dt>{t("Spedizione","Shipping")}</dt><dd data-sped></dd></div><div class="tot"><dt>{t("Totale","Total")}</dt><dd data-tot></dd></div></dl>
-<a class="btn verde" data-invia href="#">{WASVG}{t("Invia l'ordine su WhatsApp","Send the order on WhatsApp")}</a><p class="car-nota" data-nota>{t("Il messaggio è già scritto: devi solo inviarlo. Paghi dopo la nostra conferma.","The message is already written: just send it. You pay after we confirm.")}</p>
-<button type="button" class="svuota" data-svuota>{t("Svuota il carrello","Empty the cart")}</button></div></dialog>'''
+<div class="car-fine" data-pieno><dl><div><dt>{t("Prodotti","Products")}</dt><dd data-sub></dd></div><div><dt>{t("Spedizione","Shipping")}</dt><dd data-sped></dd></div><div class="tot"><dt data-tot-nome>{t("Totale","Total")}</dt><dd data-tot></dd></div></dl>
+<button type="button" class="btn verde" data-prepara>{t("Prepara l'ordine","Prepare the order")}</button><p class="car-nota" data-nota>{t("Non paghi adesso. Ti rispondiamo su WhatsApp con peso, giorno di consegna e modo di pagamento.","You don't pay now. We reply on WhatsApp with weight, delivery day and how to pay.")}</p>
+</div>
+<div class="car-ordine" data-ordine hidden><p class="car-ordine-t" tabindex="-1">{t("Ecco il tuo ordine. Mandalo a Luca in due passaggi.","Here is your order. Send it to Luca in two steps.")}</p><img data-img alt=""><ol><li><b>{t("Apri la chat con Luca","Open the chat with Luca")}</b><p>{t("Il messaggio è già scritto: premi invio.","The message is already written: press send.")}</p><a class="btn verde" data-chat href="#" target="_blank" rel="noopener">{WASVG}{t("Apri la chat","Open the chat")}</a></li><li><b>{t("Manda l'immagine","Send the picture")}</b><p data-aiuto></p><button type="button" class="btn" data-manda></button></li></ol><button type="button" class="svuota" data-modifica>{t("Torna al carrello","Back to the cart")}</button></div>
+<div class="car-annulla" data-annulla hidden role="status"><span>{t("Carrello svuotato","Cart emptied")}</span><button type="button" data-ripristina>{t("Annulla","Undo")}</button></div></dialog>'''
 def bassa(c):
     t=c.t; return (f'<nav class="bassa" aria-label="{t("Azioni rapide","Quick actions")}"><a href="{c.u("shop")}">{t("Prodotti","Products")}</a><button type="button" data-carrello>{t("Carrello","Cart")} <b data-tot-bassa></b></button>'
-      f'<a class="v" href="{wa(t("Ciao Luca, ti contatto per avere informazioni sulla azienda Medei.","Hello Luca, I would like some information about Azienda Medei."))}">{WASVG}WhatsApp</a></nav>')
+      f'<a class="v" href="{wa(t("Ciao Luca, ti contatto per avere informazioni sulla azienda Medei.","Hello Luca, I would like some information about Azienda Medei."))}">{WASVG}<span class="solo-voce">WhatsApp</span></a></nav>')
 def seo(path):
     h=open(OLD+path+'index.html',encoding='utf8').read(); a=re.search(r'<title>(.*?)</title>\s*<meta name="description" content="(.*?)"',h,re.S); return html.unescape(a[1]),html.unescape(a[2])
 SEO=json.load(open(H+'/m/seo.json')) if os.path.exists(H+'/m/seo.json') else {p:seo(p) for a in PAG.values() for p in a if p is not None}
@@ -123,7 +158,7 @@ json.dump(SEO,open(H+'/m/seo.json','w'),ensure_ascii=False,indent=1)
 def ld(c,og):
     o=[]
     if c.k in('home','contatti'):
-        o.append({"@context":"https://schema.org","@type":"LocalBusiness","name":"Azienda Medei","description":"Allevamento ovino, caseificio, uliveti, frantoio e noceti","url":DOM+'/',"image":og,"email":"azienda.medei@gmail.com","telephone":"+"+WA,
+        o.append({"@context":"https://schema.org","@type":"LocalBusiness","name":"Azienda Medei","description":"Allevamento ovino, caseificio, uliveti, frantoio e noceti","url":DOM+'/',"image":og,"email":"azienda.medei@gmail.com","telephone":"+"+WA,"vatID":"IT"+PIVA,
           "address":{"@type":"PostalAddress","streetAddress":"Loc. le Case N.5","postalCode":"06039","addressLocality":"Coste di Trevi","addressRegion":"PG","addressCountry":"IT"}})
     for g in dict.fromkeys(c.prod):
         if c.k=='home': break
@@ -163,6 +198,7 @@ def pagina(c,corpo,tit=None,desc=None,noindex=False,cls='',scuro=True,semplice=F
 {piede(c)}
 {carrello(c)}
 {bassa(c)}
+{compagno(c)}
 <p class="solo-voce" id="annuncio" aria-live="polite"></p>
 <script src="{r}dati/prezzario.js"></script>
 <script src="{r}js/sito.js" defer></script>
@@ -178,8 +214,12 @@ def apertura(c,h1,sub,az='',foto=None,video=None,alt='',pos='',cl=''):
 def bt(h,x,cl=''): return f'<a class="btn {cl}" href="{h}">{x}</a>'
 def recensioni(c):
     t=c.t
-    return f'''<section class="voci" data-filo="dx"><div class="wrap"><blockquote class="voce-grande"><p>I tasted both the new oil unfiltered and the new oil filtered. They both have great nose, grassy with the aroma of artichoke, and the taste is well balanced between the olives, pepperiness, and bitterness. A real find.</p><footer>Giustizia Tower</footer></blockquote>
-<div class="voci-altre"><blockquote><p>Una esperienza indimenticabile, formaggio ottimo, vi consiglio a tutti questa esperienza</p><footer>Samuele Mondi</footer></blockquote><blockquote><p>Un posto tranquillo e bellissimo</p><footer>Barbara Pirolo</footer></blockquote>
+    q=lambda it,en,o:(f'<p>{t(it,en)}</p>',lambda n,o:f'<footer>{n}{f" <small>{t("tradotta dall’inglese","translated from Italian")}</small>" if o!=c.l else ""}</footer>')
+    P1,F1=q("Ho assaggiato l'olio nuovo sia filtrato sia non filtrato. Tutti e due hanno un gran profumo, erbaceo con note di carciofo, e un gusto ben equilibrato tra oliva, piccante e amaro. Una vera scoperta.","I tasted both the new oil unfiltered and the new oil filtered. They both have great nose, grassy with the aroma of artichoke, and the taste is well balanced between the olives, pepperiness, and bitterness. A real find.",0)
+    P2,F2=q("Una esperienza indimenticabile, formaggio ottimo, vi consiglio a tutti questa esperienza","An unforgettable experience, excellent cheese, I recommend it to everyone",0)
+    P3,F3=q("Un posto tranquillo e bellissimo","A quiet and beautiful place",0)
+    return f'''<section class="voci"><div class="wrap"><blockquote class="voce-grande">{P1}{F1("Giustizia Tower","en")}</blockquote>
+<div class="voci-altre"><blockquote>{P2}{F2("Samuele Mondi","it")}</blockquote><blockquote>{P3}{F3("Barbara Pirolo","it")}</blockquote>
 <p class="voto"><b>{t("4,9","4.9")}</b><span>{t("su 5, da 15 recensioni su Google","out of 5, from 15 Google reviews")}<br><a href="{REC}" rel="noopener">{t("Leggile tutte","Read them all")}</a></span></p></div></div></section>'''
 
 exec(open(H+'/pagine.py',encoding='utf8').read())
