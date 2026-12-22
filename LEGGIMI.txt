@@ -1,0 +1,23 @@
+SITO AZIENDA MEDEI - versione 3
+===============================
+Questa cartella contiene il sito completo, pronto da pubblicare. Sono solo file: non serve WordPress.
+
+CAMBIARE UN PREZZO, UNA SPEDIZIONE, LA DISPONIBILITA'
+  Apri dati/prezzario.js con il Blocco note, cambia il numero e salva.
+  - "prezzo" e "costo": decimali con il punto, per esempio 7.50
+  - "unita": testo accanto al prezzo, per esempio "al kg"
+  - "disponibile": false quando un prodotto e' finito, true quando torna
+  Il cambio vale in tutte le pagine, nel carrello e nel preventivo interno.
+
+  Con Google Sheet (facoltativo): importa dati/prezzario-prodotti.csv e dati/prezzario-spedizioni.csv in un foglio,
+  poi File > Condividi > Pubblica sul web > CSV, e incolla i due link in dati/prezzario.js alla voce "foglio".
+  Non cambiare la colonna "id". Nella colonna "disponibile" scrivi si oppure no.
+
+PREVENTIVO INTERNO
+  /preventivo-interno/  -  sconto, nome cliente, invio su WhatsApp, stampa o PDF.
+  Non compare su Google ma non ha password: chi conosce l'indirizzo lo apre.
+
+PUBBLICARE SU aziendamedei.com
+  Hosting attuale (Plesk/Apache): carica tutto in httpdocs al posto di WordPress, compreso .htaccess
+  (contiene i redirect 301 dai vecchi indirizzi). Poi invia sitemap.xml in Search Console.
+  Tieni il backup di WordPress per qualche mese.
