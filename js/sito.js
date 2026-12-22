@@ -73,8 +73,8 @@
   function b64(s) { return btoa(unescape(encodeURIComponent(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
   function da64(s) { return decodeURIComponent(escape(atob(s.replace(/-/g, '+').replace(/_/g, '/')))); }
   function due(n) { return (n < 10 ? '0' : '') + n; }
-  function nuovoOrdine(c) {
-    var d = new Date(), x = [Math.floor(d.getTime() / 60000), c.r.map(function (r) { return [r.v.id, r.q, r.v.prezzo]; }), c.z.id, c.z.costo, S.nome || '', c.z.id === 'ritiro' ? '' : S.indirizzo || '', S.note || '', en ? 1 : 0], t = JSON.stringify(x);
+  function nuovoOrdine(c, vecchio) {
+    var d = new Date(), x = [Math.floor(d.getTime() / 60000), c.r.map(function (r) { return [r.v.id, r.q, r.v.prezzo]; }), c.z.id, c.z.costo, S.nome || '', c.z.id === 'ritiro' ? '' : S.indirizzo || '', S.note || '', en ? 1 : 0, vecchio || ''], t = JSON.stringify(x);
     return { x: x, f: firma(t), link: new URL(base + 'ordine/', location.href).href.replace(/index\.html$/, '') + '#' + firma(t) + '.' + b64(t) };
   }
   function perDisegno(x, f) {
@@ -82,7 +82,7 @@
     return { titolo: T('Ordine', 'Order'), num: 'M-' + due(d.getDate()) + due(d.getMonth() + 1) + '-' + f, data: due(d.getDate()) + '/' + due(d.getMonth() + 1) + '/' + d.getFullYear() + ', ' + due(d.getHours()) + ':' + due(d.getMinutes()),
       righe: x[1].map(function (r) { var v = voce(r[0]) || { nome: r[0] }; return { q: r[1], n: nome(v).replace(' - 100% Moraiolo', ''), u: unita(v), t: euro(r[1] * r[2]) }; }),
       conti: [[T('Prodotti', 'Products'), euro(sub)], [T('Consegna: ', 'Delivery: ') + (en ? z.zona_en || z.zona : z.zona), x[3] ? euro(x[3]) : T('gratis', 'free')]], tot: euro(sub + x[3]),
-      dati: [[T('Nome', 'Name'), x[4]], [T('Indirizzo', 'Address'), x[5]], [T('Note', 'Notes'), x[6]]].filter(function (r) { return r[1]; }), piede: T('Prezzi del listino. Codice di controllo ', 'List prices. Check code ') + f };
+      dati: [[T('Nome', 'Name'), x[4]], [T('Indirizzo', 'Address'), x[5]], [T('Note', 'Notes'), x[6]], [T('Sostituisce', 'Replaces'), x[8]]].filter(function (r) { return r[1]; }), piede: T('Prezzi del listino. Codice di controllo ', 'List prices. Check code ') + f };
   }
   function dipingi(o) {
     var F = document.fonts && document.fonts.load ? Promise.all(['600 60px "Bodoni Moda"', '400 34px "Hanken Grotesk"', '650 34px "Hanken Grotesk"'].map(function (f) { return document.fonts.load(f); })).catch(function () {}) : Promise.resolve();
@@ -119,30 +119,44 @@
   /* telefono: foglio di condivisione. computer: immagine negli appunti, oppure scaricata */
   function manda(b, n) {
     var f = fileDi(b, n);
-    if (condivide(f)) return navigator.share({ files: [f] }).then(function () { return ''; }, function (e) { if (e && e.name === 'AbortError') return ''; scarica(b, n); return T('Immagine scaricata: allegala nella chat.', 'Picture downloaded: attach it in the chat.'); });
+    if (condivide(f)) return navigator.share({ files: [f] }).then(function () { return ''; }, function (e) { if (e && e.name === 'AbortError') return null; scarica(b, n); return T('Immagine scaricata: allegala nella chat.', 'Picture downloaded: attach it in the chat.'); });
     if (navigator.clipboard && window.ClipboardItem) return navigator.clipboard.write([new ClipboardItem({ 'image/png': b })]).then(function () { return T('Copiata. Ora incollala nella chat con Ctrl+V.', 'Copied. Now paste it in the chat with Ctrl+V.'); }, function () { scarica(b, n); return T('Immagine scaricata: allegala nella chat.', 'Picture downloaded: attach it in the chat.'); });
     scarica(b, n); return Promise.resolve(T('Immagine scaricata: allegala nella chat.', 'Picture downloaded: attach it in the chat.'));
   }
   var pronto = null, url = null;
   function vista(ord) { car.classList.toggle('in-ordine', ord); $('[data-ordine]', car).hidden = !ord; }
+  /* l'ordine preparato resta in memoria: se WhatsApp fa ricaricare la pagina si riparte dal secondo passaggio */
+  var CO = 'medei-ordine', O = null; try { O = JSON.parse(localStorage.getItem(CO)); if (O && Date.now() - O.x[0] * 60000 > 864e5) O = null; } catch (e) {}
+  function salvaO() { try { O ? localStorage.setItem(CO, JSON.stringify(O)) : localStorage.removeItem(CO); } catch (e) {} }
+  function uguale(a, b) { return JSON.stringify(a.slice(1, 8)) === JSON.stringify(b.slice(1, 8)); }
+  function stato() {
+    if (!O) return; var u = $('[data-passo1]', car), d = $('[data-passo2]', car);
+    u.classList.toggle('fatto', !!O.chat); d.classList.toggle('ora', !!O.chat && !O.mandato); $('[data-fatto]', car).hidden = !O.mandato;
+    $('[data-chat]', car).className = 'btn ' + (O.chat ? 'vuoto' : 'verde'); $('[data-manda]', car).className = 'btn ' + (O.chat && !O.mandato ? 'verde' : O.mandato ? 'vuoto' : '');
+    if (O.chat && !O.mandato) d.scrollIntoView({ block: 'nearest' });
+  }
   function prepara() {
-    var o = nuovoOrdine(conti()), d = perDisegno(o.x, o.f), im = $('[data-img]', car), b = $('[data-manda]', car), k = condivide(fileDi(new Blob(['x'], { type: 'image/png' }), 'x'));
+    var o = nuovoOrdine(conti());
+    if (O && uguale(O.x, o.x)) o = O; else { if (O && O.chat) o = nuovoOrdine(conti(), perDisegno(O.x, O.f).num); O = o; salvaO(); }
+    var d = perDisegno(o.x, o.f), im = $('[data-img]', car), b = $('[data-manda]', car), k = condivide(fileDi(new Blob(['x'], { type: 'image/png' }), 'x'));
     pronto = null; b.disabled = true; b.textContent = k ? T("Manda l'immagine", 'Send the picture') : T("Copia l'immagine", 'Copy the picture');
     $('[data-aiuto]', car).textContent = k ? T('Torna qui, tocca il pulsante, scegli WhatsApp e poi Luca: è la prima chat in alto.', 'Come back here, tap the button, choose WhatsApp and then Luca: his is the top chat.') : T('Torna qui, copia l\'immagine e incollala nella chat.', 'Come back here, copy the picture and paste it in the chat.');
-    $('[data-chat]', car).href = wa(T('Ciao Luca, ho preparato l\'ordine ', 'Hello Luca, I have prepared order ') + d.num + T(' da ', ' for ') + d.tot + T('. Ti mando qui sotto l\'immagine. Se non la vedi, l\'ordine è anche qui: ', '. The picture follows. If you do not see it, the order is also here: ') + o.link);
-    im.removeAttribute('src'); im.alt = descrivi(d); vista(true); $('.car-ordine-t', car).focus();
+    $('[data-chat]', car).href = wa(T('Ciao Luca, ho preparato l\'ordine ', 'Hello Luca, I have prepared order ') + d.num + T(' da ', ' for ') + d.tot + (o.x[8] ? T(' (sostituisce ', ' (replaces ') + o.x[8] + ')' : '') + T('. Ti mando qui sotto l\'immagine. Se non la vedi, l\'ordine è anche qui: ', '. The picture follows. If you do not see it, the order is also here: ') + o.link);
+    im.removeAttribute('src'); im.alt = descrivi(d); vista(true); $('.car-ordine', car).scrollTop = 0; $('.car-ordine-t', car).focus({ preventScroll: true }); stato();
     dipingi(d).then(function (bl) { pronto = { b: bl, n: d.titolo + '-' + d.num }; if (url) URL.revokeObjectURL(url); url = URL.createObjectURL(bl); im.src = url; b.disabled = false; }, function () { $('[data-aiuto]', car).textContent = T("L'immagine non è riuscita su questo telefono, ma il messaggio della chat contiene già l'ordine.", 'The picture could not be made on this phone, but the chat message already contains the order.'); });
   }
   /* pagina /ordine/: rilegge e controlla */
   var leggi = $('[data-leggi-ordine]');
-  if (leggi && location.hash.length > 10) (function () {
+  function rileggi() {
+    if (!leggi || location.hash.length < 10) return;
     var h = location.hash.slice(1).split('.'), t, x; try { t = da64(h[1]); x = JSON.parse(t); } catch (e) {}
     leggi.innerHTML = '<p></p>'; var p = $('p', leggi);
     if (!x || firma(t) !== h[0]) { p.className = 'errore'; p.textContent = "Attenzione: questo ordine è incompleto oppure è stato modificato dopo l'invio. Chiedi al cliente di rimandarlo."; return; }
-    var d = perDisegno(x, h[0]), diversi = x[1].filter(function (r) { var v = voce(r[0]); return !v || v.prezzo !== r[2]; }).length;
-    p.textContent = diversi ? 'Ordine integro. I prezzi del listino sono cambiati da quando è stato fatto: controlla il totale.' : 'Ordine integro, prezzi uguali al listino di oggi.'; if (diversi) p.className = 'errore';
+    var d = perDisegno(x, h[0]), diversi = x[1].filter(function (r) { var v = voce(r[0]); return !v || v.prezzo !== r[2]; }).length + ((zona(x[2]) || {}).costo !== x[3] ? 1 : 0);
+    p.textContent = diversi ? 'Attenzione: prezzi o spedizione non corrispondono al listino di oggi. Controlla il totale prima di confermare.' : 'Nessuna modifica rilevata. Prezzi e spedizione corrispondono al listino di oggi.'; if (diversi) p.className = 'errore';
     dipingi(d).then(function (b) { var i = new Image(); i.className = 'ordine-img'; i.alt = descrivi(d); i.src = URL.createObjectURL(b); leggi.appendChild(i); });
-  })();
+  }
+  window.addEventListener('hashchange', rileggi);
   function disegna() {
     var c = conti();
     $$('[data-pezzi]').forEach(function (b) { b.hidden = !c.n; b.textContent = c.n; });
@@ -200,8 +214,11 @@
       if (e.target === car || e.target.closest('[data-chiudi]')) car.close();
       if (e.target.closest('[data-svuota]')) { tolti = S.pezzi; S.pezzi = {}; salva(); disegna(); var an = $('[data-annulla]', car); an.hidden = false; $('[data-ripristina]', an).focus(); clearTimeout(conto); conto = setTimeout(function () { an.hidden = true; }, 10000); }
       if (e.target.closest('[data-ripristina]')) { S.pezzi = tolti; salva(); disegna(); $('[data-annulla]', car).hidden = true; $('.chiudi', car).focus(); }
+      if (e.target.closest('[data-chat]')) { O.chat = 1; salvaO(); setTimeout(stato, 600); }
+      if (e.target.closest('[data-ingrandisci]')) { var g = e.target.closest('[data-ingrandisci]'), a = g.classList.toggle('grande'); g.setAttribute('aria-expanded', a); $('span', g).textContent = a ? T('Tocca per ridurre', 'Tap to shrink') : T('Tocca per ingrandire', 'Tap to enlarge'); }
+      if (e.target.closest('[data-concluso]')) { S.pezzi = {}; S.note = ''; $('[data-note]', car).value = ''; salva(); O = null; salvaO(); disegna(); car.close(); annuncia(T('Grazie! Ordine concluso.', 'Thank you! Order complete.')); }
       if (e.target.closest('[data-modifica]')) { vista(false); $('.chiudi', car).focus(); }
-      if (e.target.closest('[data-manda]') && pronto) manda(pronto.b, pronto.n).then(function (t) { if (t) { $('[data-aiuto]', car).textContent = t; annuncia(t); } });
+      if (e.target.closest('[data-manda]') && pronto) manda(pronto.b, pronto.n).then(function (t) { if (t === null) return; if (t) { $('[data-aiuto]', car).textContent = t; annuncia(t); } O.mandato = 1; salvaO(); stato(); $('[data-fatto]', car).scrollIntoView({ block: 'nearest', behavior: 'smooth' }); });
       if (e.target.closest('[data-consiglio]')) { var ic = e.target.closest('[data-consiglio]').dataset.consiglio; metti(ic, 1); annuncia(T('Aggiunto: ', 'Added: ') + nome(voce(ic))); var pp = $('[data-passo="' + ic + '"] [data-piu]', car); if (pp) pp.focus({ preventScroll: true }); }
       if (e.target.closest('[data-prepara]')) {
         var z = zona(S.zona), man = [!z && 'zona', !S.nome && 'nome', z && z.id !== 'ritiro' && !S.indirizzo && 'indirizzo'].filter(Boolean);
@@ -212,6 +229,7 @@
     car.addEventListener('close', function () { window.dispatchEvent(new Event('medei:chiude')); if (location.hash === '#preventivo') history.replaceState(null, '', location.pathname); });
     if (location.hash === '#preventivo') apriCarrello();
     window.addEventListener('hashchange', function () { if (location.hash === '#preventivo') apriCarrello(); });
+    if (O && O.chat && !O.mandato && conti().n && zona(S.zona) && uguale(O.x, nuovoOrdine(conti()).x)) { apriCarrello(); prepara(); }
   }
   /* la foto del prodotto va nel carrello */
   function vola(da, v) {
@@ -286,7 +304,7 @@
     $('[data-sped]', I).textContent = z ? (z.costo ? euro(z.costo) : 'Gratis') : '–'; $('[data-tot]', I).textContent = si ? euro(tot) : '–';
     var M = ['Preventivo Azienda Medei' + (cl ? ' per ' + cl : '')].concat(L, ['Totale prodotti: ' + euro(sub)]);
     if (s) M.push('Sconto ' + sc + '%: −' + euro(s)); if (z) M.push('Consegna: ' + z.zona + ' (' + (z.costo ? euro(z.costo) : 'gratis') + ')'); M.push('TOTALE: ' + euro(tot));
-    I._t = si ? M.join('\n') : ''; I._o = si && { titolo: 'Preventivo', num: '', data: new Date().toLocaleDateString('it-IT'), righe: $$('[data-voce]', I).map(function (tr) { var v = voce(tr.dataset.voce), q = parseInt($('input', tr).value, 10) || 0; return { q: q, n: nome(v).replace(' - 100% Moraiolo', ''), u: unita(v), t: euro(v.prezzo * q) }; }).filter(function (r) { return r.q > 0; }), conti: [['Prodotti', euro(sub)]].concat(s ? [['Sconto ' + sc + '%', '−' + euro(s)]] : [], z ? [['Consegna: ' + z.zona, z.costo ? euro(z.costo) : 'gratis']] : []), tot: euro(tot), dati: cl ? [['Cliente', cl]] : [], piede: 'Azienda Medei, telefono 328 405 5498' }; $('[data-invia]', I).href = si ? wa(I._t, numero($('[data-numero]', I).value)) : '#';
+    I._t = si ? M.join('\n') : ''; I._o = si && { titolo: 'Preventivo', num: '', data: new Date().toLocaleDateString('it-IT'), righe: $$('[data-voce]', I).map(function (tr) { var v = voce(tr.dataset.voce), q = parseInt($('input', tr).value, 10) || 0; return { q: q, n: nome(v).replace(' - 100% Moraiolo', ''), u: unita(v), t: euro(v.prezzo * q) }; }).filter(function (r) { return r.q > 0; }), conti: [['Prodotti', euro(sub)]].concat(s ? [['Sconto ' + sc + '%', '−' + euro(s)]] : [], z ? [['Consegna: ' + z.zona, z.costo ? euro(z.costo) : 'gratis']] : []), tot: euro(tot), dati: cl ? [['Cliente', cl]] : [], piede: 'Azienda Medei, telefono 328 405 5498' }; $('[data-invia]', I).href = si ? wa('Buongiorno' + (cl ? ' ' + cl : '') + ', ecco il preventivo di Azienda Medei.', numero($('[data-numero]', I).value)) : '#';
     $('[data-intesta]', I).textContent = (cl ? 'Cliente: ' + cl + ' · ' : '') + new Date().toLocaleDateString('it-IT') + (z ? ' · Consegna: ' + z.zona : '');
   }
   if (I) {
@@ -295,10 +313,9 @@
       var b = e.target.closest('button,a'); if (!b) return;
       if (b.matches('[data-piu],[data-meno]')) { var n = $('input', b.parentNode); n.value = Math.max(0, (parseInt(n.value, 10) || 0) + (b.matches('[data-piu]') ? 1 : -1)); interno(); }
       if (b.matches('[data-pdf]')) window.print();
-      if (b.matches('[data-immagine]')) { if (!I._o) { b.textContent = 'Scegli prima i prodotti'; setTimeout(function () { b.textContent = 'Manda come immagine'; }, 1800); } else dipingi(I._o).then(function (bl) { return manda(bl, 'Preventivo-Medei'); }).then(function (t) { if (t) { b.textContent = t; setTimeout(function () { b.textContent = 'Manda come immagine'; }, 4000); } }); }
+      if (b.matches('[data-immagine]')) { if (!I._o) { b.textContent = 'Scegli prima i prodotti'; setTimeout(function () { b.textContent = 'Manda il preventivo come immagine'; }, 1800); } else dipingi(I._o).then(function (bl) { return manda(bl, 'Preventivo-Medei'); }).then(function (t) { if (t) { b.textContent = t; setTimeout(function () { b.textContent = 'Manda il preventivo come immagine'; }, 5000); } }); }
       if (b.matches('[data-svuota]')) { $$('[data-voce] input', I).forEach(function (n) { n.value = 0; }); $('[data-sconto]', I).value = 0; $('[data-cliente]', I).value = ''; interno(); }
       if (b.matches('[data-invia]') && !I._t) e.preventDefault();
-      if (b.matches('[data-copia]')) { var ok = function (t) { b.textContent = t; setTimeout(function () { b.textContent = 'Copia il testo'; }, 1800); }; if (!I._t) return ok('Scegli prima i prodotti'); (navigator.clipboard ? navigator.clipboard.writeText(I._t) : Promise.reject()).then(function () { ok('Copiato'); }, function () { ok('Copia non riuscita'); }); }
     });
   }
 
@@ -312,10 +329,10 @@
   }
   function num(s) { var n = parseFloat(String(s).replace(/[€\s]/g, '').replace(',', '.')); return isNaN(n) ? null : n; }
   function carica(u, f) { return u && window.fetch ? fetch(u).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) { if (t) csv(t).forEach(f); }).catch(function () {}) : Promise.resolve(); }
-  prezzi();
+  prezzi(); rileggi();
   var F = D.foglio || {};
   if (F.prodotti || F.spedizioni) Promise.all([
     carica(F.prodotti, function (r) { var v = voce(r.id), p = num(r.prezzo); if (!v) return; if (p !== null) v.prezzo = p; if ('unita' in r) v.unita = r.unita; if (r.disponibile) v.disponibile = !/^(no|false|0)$/i.test(r.disponibile); }),
     carica(F.spedizioni, function (r) { var z = zona(r.id), p = num(r.costo); if (z && p !== null) z.costo = p; })
-  ]).then(prezzi);
+  ]).then(function () { prezzi(); rileggi(); });
 })();
